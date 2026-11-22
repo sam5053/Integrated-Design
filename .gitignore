@@ -9,5 +9,8 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+# Maven 构建产物
+target/
+
 # 课程 PPT 资料
 PPT/
