@@ -156,6 +156,7 @@ REST 边界层已对 `username`、`password` 和 `phone` 执行非空白校验�
 {
   "loginStatus": "SUCCESS",
   "userId": "9d7f34f8-74cf-4cc4-a05c-a40a0d66c3cc",
+  "username": "user_name",
   "role": "BORROWER",
   "realNameStatus": "UNVERIFIED",
   "realNameVerificationRequired": true
@@ -168,6 +169,7 @@ REST 边界层已对 `username`、`password` 和 `phone` 执行非空白校验�
 {
   "loginStatus": "ROLE_MISMATCH",
   "userId": null,
+  "username": null,
   "role": null,
   "realNameStatus": null,
   "realNameVerificationRequired": false

@@ -6,6 +6,7 @@ import com.project.loan.shared.account.RealNameStatus;
 public record LoginResult(
         LoginStatus loginStatus,
         String userId,
+        String username,
         UserRole role,
         RealNameStatus realNameStatus
 ) {
@@ -14,13 +15,14 @@ public record LoginResult(
         return new LoginResult(
                 LoginStatus.SUCCESS,
                 account.userId(),
+                account.username(),
                 account.role(),
                 account.realNameStatus()
         );
     }
 
     public static LoginResult failure(LoginStatus status) {
-        return new LoginResult(status, null, null, null);
+        return new LoginResult(status, null, null, null, null);
     }
 
     public boolean isRealNameVerificationRequired() {
