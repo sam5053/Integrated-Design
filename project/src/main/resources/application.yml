@@ -4,3 +4,11 @@ spring:
 
 server:
   port: 8080
+
+# C04 本地联调配置，接入 C01 的账户角色字段后可删除 c04.review.reviewer-usernames。
+c04:
+  review:
+    # 逗号分隔；这些用户名在本地被视为审核员（REVIEWER）。
+    reviewer-usernames: reviewer01
+    # 对应修改方案中的 risk.model.required：默认 false，模型结果缺失不阻断审批。
+    risk-model-required: false

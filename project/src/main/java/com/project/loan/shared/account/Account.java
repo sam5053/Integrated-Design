@@ -39,7 +39,7 @@ public class Account {
     public Instant getCreatedAt() {
         return createdAt;
     }
-
+    
     public Account(String username, String password, String phone) {
         /*带参构造方法，生成账户ID，默认未实名认证，提供实例化时间 */
         this.accountId = UUID.randomUUID().toString();
