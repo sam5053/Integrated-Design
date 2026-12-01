@@ -24,7 +24,7 @@ public class BankCardService implements BindBankCardUseCase {
         }
 
         IdentityProfile profile =
-                identityRepository.findByUserId(command.userId());
+                identityRepository.findByAccountId(command.accountId());
         if (profile == null || !profile.isVerified()) {//用户未实名认证
             return BindBankCardResult.failure(
                     BankCardBindingStatus.IDENTITY_NOT_VERIFIED
@@ -38,7 +38,7 @@ public class BankCardService implements BindBankCardUseCase {
         }
 
         BankCard bankCard = new BankCard(
-                command.userId(),
+                command.accountId(),
                 command.cardNumber(),
                 command.bankName()
         );
@@ -50,8 +50,8 @@ public class BankCardService implements BindBankCardUseCase {
 
     private boolean isValid(BindBankCardCommand command) {
         return command != null
-                && command.userId() != null
-                && !command.userId().isBlank()
+                && command.accountId() != null
+                && !command.accountId().isBlank()
                 && command.cardNumber() != null
                 && !command.cardNumber().isBlank()
                 && command.bankName() != null

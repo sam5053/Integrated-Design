@@ -37,15 +37,15 @@ package "实名与银行卡管理" {
   }
 
   interface IdentityProfileRepository <<Interface>> {
-    +existsByIdNumberOtherUser(String, String) boolean
-    +findByUserId(String) IdentityProfile
+    +existsByIdNumberOtherAccount(String, String) boolean
+    +findByAccountId(String) IdentityProfile
     +save(IdentityProfile) IdentityProfile
   }
 
   interface BankCardRepository <<Interface>> {
     +existsByCardNumber(String) boolean
     +save(BankCard) BankCard
-    +findByUserId(String) List<BankCard>
+    +findByAccountId(String) List<BankCard>
   }
 }
 

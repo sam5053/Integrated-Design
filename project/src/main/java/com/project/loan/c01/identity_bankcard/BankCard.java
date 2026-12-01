@@ -6,17 +6,17 @@ import java.util.UUID;
 /*银行卡实体*/
 public class BankCard {
     private final String cardId;
-    private final String userId;
+    private final String accountId;
     private final String cardNumber;
     private final String bankName;
     private final Instant boundAt;
 
     public BankCard(
-            String userId,
+            String accountId,
             String cardNumber,
             String bankName) {
         this.cardId = UUID.randomUUID().toString();
-        this.userId = userId;
+        this.accountId = accountId;
         this.cardNumber = cardNumber;
         this.bankName = bankName;
         this.boundAt = Instant.now();
@@ -26,8 +26,8 @@ public class BankCard {
         return cardId;
     }
 
-    public String getUserId() {
-        return userId;
+    public String getAccountId() {
+        return accountId;
     }
 
     public String getCardNumber() {

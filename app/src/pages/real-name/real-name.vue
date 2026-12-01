@@ -35,7 +35,7 @@ async function submit() {
 
   try {
     const response = await verifyIdentity({
-      accountId: user.userId,
+      accountId: user.accountId,
       realName: name.value.trim(),
       idNumber: idCard.value.toUpperCase(),
     })

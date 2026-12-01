@@ -23,7 +23,7 @@ public class BankCardApplyService implements BankCardApplyUseCase {
         }
 
         List<BankCard> bankCards =
-                bankCardRepository.findByUserId(command.userId());
+                bankCardRepository.findByAccountId(command.accountId());
         List<BankCardSummary> summaries = new ArrayList<>();
         if (bankCards != null) {
             for (BankCard bankCard : bankCards) {
@@ -39,7 +39,7 @@ public class BankCardApplyService implements BankCardApplyUseCase {
 
     private boolean isValid(BankCardApplyCommand command) {
         return command != null
-                && command.userId() != null
-                && !command.userId().isBlank();
+                && command.accountId() != null
+                && !command.accountId().isBlank();
     }
 }

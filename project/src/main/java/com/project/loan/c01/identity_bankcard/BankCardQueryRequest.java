@@ -4,11 +4,11 @@ import jakarta.validation.constraints.NotBlank;
 
 /*REST 银行卡查询请求。*/
 public record BankCardQueryRequest(
-        @NotBlank(message = "用户标识不能为空")
-        String userId
+        @NotBlank(message = "账户ID不能为空")
+        String accountId
 ) {
 
     BankCardApplyCommand toCommand() {
-        return new BankCardApplyCommand(userId);
+        return new BankCardApplyCommand(accountId);
     }
 }

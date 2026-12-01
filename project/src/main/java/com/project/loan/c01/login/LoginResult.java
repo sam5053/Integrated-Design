@@ -2,10 +2,10 @@ package com.project.loan.c01.login;
 
 import com.project.loan.shared.account.RealNameStatus;
 
-/*登录结果，成功时返回用户标识、可信角色和实名状态。*/
+/*登录结果，成功时返回账户标识、可信角色和实名状态。*/
 public record LoginResult(
         LoginStatus loginStatus,
-        String userId,
+        String accountId,
         String username,
         UserRole role,
         RealNameStatus realNameStatus
@@ -14,7 +14,7 @@ public record LoginResult(
     public static LoginResult success(LoginAccount account) {
         return new LoginResult(
                 LoginStatus.SUCCESS,
-                account.userId(),
+                account.accountId(),
                 account.username(),
                 account.role(),
                 account.realNameStatus()

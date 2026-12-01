@@ -59,7 +59,7 @@ async function submit() {
 
   try {
     await bindBankCard({
-      accountId: user.userId,
+      accountId: user.accountId,
       cardNumber: normalizedCardNumber,
       bankName: bankName.value.trim(),
     })

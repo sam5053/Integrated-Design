@@ -28,7 +28,7 @@ onShow(async () => {
   errorMessage.value = ''
 
   try {
-    cards.value = await queryBankCards({ userId: user.userId })
+    cards.value = await queryBankCards({ accountId: user.accountId })
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '银行卡加载失败'
   } finally {
@@ -92,7 +92,7 @@ function openIdentity() {
       </view>
 
       <view v-else class="card-list">
-        <view v-for="card in cards" :key="`${card.bankName}-${card.maskedCardNumber}`" class="bank-card">
+        <view v-for="card in cards" :key="card.cardId" class="bank-card">
           <view class="card-top">
             <view class="bank-mark">{{ card.bankName.slice(0, 1) }}</view>
             <view class="bank-info">

@@ -24,9 +24,9 @@ public class InMemoryBankCardRepository implements BankCardRepository {
     }
 
     @Override
-    public List<BankCard> findByUserId(String userId) {
+    public List<BankCard> findByAccountId(String accountId) {
         return bankCards.stream()
-                .filter(card -> card.getUserId().equals(userId))
+                .filter(card -> card.getAccountId().equals(accountId))
                 .toList();
     }
 }

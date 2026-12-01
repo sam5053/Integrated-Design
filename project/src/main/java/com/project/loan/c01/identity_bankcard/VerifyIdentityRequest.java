@@ -2,7 +2,7 @@ package com.project.loan.c01.identity_bankcard;
 
 import jakarta.validation.constraints.NotBlank;
 
-/*REST 实名认证请求，accountId 会转换为内部 userId。*/
+/*REST 实名认证请求。*/
 public record VerifyIdentityRequest(
         @NotBlank(message = "账户ID不能为空")
         String accountId,

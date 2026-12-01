@@ -3,9 +3,9 @@ package com.project.loan.c01.identity_bankcard;
 /*实名资料仓储接口。*/
 public interface IdentityProfileRepository {
 
-    boolean existsByIdNumberOtherUser(String idNumber, String userId);
+    boolean existsByIdNumberOtherAccount(String idNumber, String accountId);
 
-    IdentityProfile findByUserId(String userId);
+    IdentityProfile findByAccountId(String accountId);
 
     IdentityProfile save(IdentityProfile profile);
 }

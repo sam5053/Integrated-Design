@@ -25,9 +25,9 @@ public class IdentityService implements VerifyIdentityUseCase {
             );
         }
 
-        if (identityRepository.existsByIdNumberOtherUser(//检查身份证号是否已被其他用户绑定
+        if (identityRepository.existsByIdNumberOtherAccount(//检查身份证号是否已被其他账户绑定
                 command.idNumber(),
-                command.userId())) {
+                command.accountId())) {
             return VerifyIdentityResult.failure(
                     IdentityVerificationStatus.IDENTITY_ALREADY_BOUND
             );
@@ -58,9 +58,9 @@ public class IdentityService implements VerifyIdentityUseCase {
         }
 
         IdentityProfile profile =
-                identityRepository.findByUserId(command.userId());
+                identityRepository.findByAccountId(command.accountId());
         if (profile == null) {
-            profile = new IdentityProfile(command.userId());
+            profile = new IdentityProfile(command.accountId());
         }
 
         profile.markVerified(//创建实名档案、标记实名信息为已验证
@@ -75,8 +75,8 @@ public class IdentityService implements VerifyIdentityUseCase {
 
     private boolean isValid(VerifyIdentityCommand command) {
         return command != null
-                && command.userId() != null
-                && !command.userId().isBlank()
+                && command.accountId() != null
+                && !command.accountId().isBlank()
                 && command.realName() != null
                 && !command.realName().isBlank()
                 && command.idNumber() != null

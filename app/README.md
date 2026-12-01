@@ -48,7 +48,7 @@ Content-Type: application/json
 ```json
 {
   "loginStatus": "SUCCESS",
-  "userId": "account-id",
+  "accountId": "account-id",
   "role": "BORROWER",
   "realNameStatus": "UNVERIFIED",
   "realNameVerificationRequired": true
@@ -89,6 +89,7 @@ Content-Type: application/json
 
 ```json
 {
+  "accountId": "account-id",
   "realName": "张三",
   "idNumber": "110101199001011234"
 }
@@ -103,7 +104,7 @@ Content-Type: application/json
 }
 ```
 
-实名认证的 `userId` 由后端从登录会话获取，不由前端提交。
+当前原型从登录结果取得 `accountId` 并随请求提交；生产环境应由后端从可信登录会话读取并校验数据归属。
 
 ## 源码
 

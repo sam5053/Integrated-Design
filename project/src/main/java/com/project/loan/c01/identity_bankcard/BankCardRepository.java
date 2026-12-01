@@ -9,5 +9,5 @@ public interface BankCardRepository {
 
     BankCard save(BankCard bankCard);
 
-    List<BankCard> findByUserId(String userId);
+    List<BankCard> findByAccountId(String accountId);
 }

@@ -20,27 +20,27 @@ public class InMemoryIdentityProfileRepository
     }
 
     @Override
-    public boolean existsByIdNumberOtherUser(
+    public boolean existsByIdNumberOtherAccount(
             String idNumber,
-            String userId) {
+            String accountId) {
         return profiles.values().stream()
                 .anyMatch(profile ->
                         profile.getIdNumber() != null
                                 && profile.getIdNumber().equals(idNumber)
-                                && !profile.getUserId().equals(userId)
+                                && !profile.getAccountId().equals(accountId)
                 );
     }
 
     @Override
-    public IdentityProfile findByUserId(String userId) {
-        return profiles.get(userId);
+    public IdentityProfile findByAccountId(String accountId) {
+        return profiles.get(accountId);
     }
 
     @Override
     public IdentityProfile save(IdentityProfile profile) {
-        profiles.put(profile.getUserId(), profile);
+        profiles.put(profile.getAccountId(), profile);
 
-        Account account = accountStore.findByAccountId(profile.getUserId());
+        Account account = accountStore.findByAccountId(profile.getAccountId());
         if (account != null) {
             account.setRealNameStatus(profile.getRealNameStatus());
         }

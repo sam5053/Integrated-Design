@@ -38,7 +38,7 @@ class AccountFlowRestTest {
                         .content(loginBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.loginStatus").value("SUCCESS"))
-                .andExpect(jsonPath("$.userId").value(accountId))
+                .andExpect(jsonPath("$.accountId").value(accountId))
                 .andExpect(jsonPath("$.realNameStatus").value("UNVERIFIED"))
                 .andExpect(jsonPath("$.realNameVerificationRequired")
                         .value(true));
@@ -62,19 +62,23 @@ class AccountFlowRestTest {
 
         String cardNumber = "622202" + randomDigits(10);
         String lastFour = cardNumber.substring(cardNumber.length() - 4);
-        mockMvc.perform(post("/api/bank-cards/bind")
+        MvcResult bindResult = mockMvc.perform(post("/api/bank-cards/bind")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(bankCardBody(accountId, cardNumber)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
                 .andExpect(jsonPath("$.cardId").isNotEmpty())
                 .andExpect(jsonPath("$.maskedCardNumber")
-                        .value("**** **** **** " + lastFour));
+                        .value("**** **** **** " + lastFour))
+                .andReturn();
+        String cardId = objectMapper.readTree(
+                bindResult.getResponse().getContentAsString()
+        ).path("cardId").asText();
 
         mockMvc.perform(post("/api/bank-cards/query")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"userId":"%s"}
+                                {"accountId":"%s"}
                                 """.formatted(accountId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
@@ -82,7 +86,9 @@ class AccountFlowRestTest {
                 .andExpect(jsonPath("$.bankCards[0].bankName")
                         .value("示例银行"))
                 .andExpect(jsonPath("$.bankCards[0].maskedCardNumber")
-                        .value("**** **** **** " + lastFour));
+                        .value("**** **** **** " + lastFour))
+                .andExpect(jsonPath("$.bankCards[0].cardId")
+                        .value(cardId));
     }
 
     @Test
@@ -132,7 +138,7 @@ class AccountFlowRestTest {
         mockMvc.perform(post("/api/bank-cards/query")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"userId":" "}
+                                {"accountId":" "}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));

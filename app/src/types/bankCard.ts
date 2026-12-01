@@ -19,10 +19,11 @@ export interface BindBankCardResult {
 }
 
 export interface QueryBankCardsRequest {
-  userId: string
+  accountId: string
 }
 
 export interface BankCardSummary {
+  cardId: string
   bankName: string
   maskedCardNumber: string
 }

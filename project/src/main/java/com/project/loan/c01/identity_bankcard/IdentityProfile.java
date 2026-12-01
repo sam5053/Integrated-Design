@@ -6,14 +6,14 @@ import java.time.Instant;
 
 /*实名资料，认证成功后才提升为 VERIFIED。*/
 public class IdentityProfile {
-    private final String userId;
+    private final String accountId;
     private String realName;
     private String idNumber;
     private RealNameStatus realNameStatus;
     private Instant verifiedAt;
 
-    public IdentityProfile(String userId) {
-        this.userId = userId;
+    public IdentityProfile(String accountId) {
+        this.accountId = accountId;
         this.realNameStatus = RealNameStatus.UNVERIFIED;
     }
 
@@ -27,8 +27,8 @@ public class IdentityProfile {
         this.realNameStatus = RealNameStatus.VERIFIED;
     }
 
-    public String getUserId() {
-        return userId;
+    public String getAccountId() {
+        return accountId;
     }
 
     public String getRealName() {

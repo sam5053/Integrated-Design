@@ -28,20 +28,20 @@ package "C01_1 · 账户与登录" {
 
   class LoginResult {
     +LoginStatus loginStatus
-    +String userId
+    +String accountId
     +UserRole role
     +RealNameStatus realNameStatus
     +isRealNameVerificationRequired() boolean
   }
 
   class LoginAccount {
-    -String userId
+    -String accountId
     -String username
     -String phone
     -String password
     -UserRole role
     -RealNameStatus realNameStatus
-    +getUserId() String
+    +getAccountId() String
     +getUsername() String
     +getPhone() String
     +getPassword() String

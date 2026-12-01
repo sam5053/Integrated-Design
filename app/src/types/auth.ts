@@ -42,7 +42,7 @@ export interface LoginCommand {
 
 export interface LoginResult {
   loginStatus: LoginStatus
-  userId: string | null
+  accountId: string | null
   role: UserRole | null
   realNameStatus: RealNameStatus | null
   realNameVerificationRequired: boolean
@@ -61,7 +61,7 @@ export interface VerifyIdentityResult {
 }
 
 export interface CurrentUser {
-  userId: string
+  accountId: string
   nickname?: string
   phone?: string
   role: UserRole

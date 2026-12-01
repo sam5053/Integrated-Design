@@ -8,6 +8,7 @@ import type {
 } from '@/types/bankCard'
 
 interface MockBankCard {
+  cardId: string
   accountId: string
   cardNumber: string
   bankName: string
@@ -30,12 +31,13 @@ export async function queryBankCards(
   if (USE_MOCK) {
     await wait()
 
-    result = request.userId.trim()
+    result = request.accountId.trim()
       ? {
           status: 'SUCCESS',
           bankCards: mockBankCards
-            .filter((card) => card.accountId === request.userId)
-            .map(({ bankName, maskedCardNumber }) => ({
+            .filter((card) => card.accountId === request.accountId)
+            .map(({ cardId, bankName, maskedCardNumber }) => ({
+              cardId,
               bankName,
               maskedCardNumber,
             })),
@@ -71,6 +73,7 @@ export async function bindBankCard(
       const maskedCardNumber = maskCardNumber(request.cardNumber)
 
       mockBankCards.unshift({
+        cardId,
         accountId: request.accountId,
         cardNumber: request.cardNumber,
         bankName: request.bankName,

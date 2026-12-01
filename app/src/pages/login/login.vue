@@ -35,7 +35,7 @@ async function handleLogin() {
       requestedRole: 'BORROWER',
     })
 
-    if (!response.userId || !response.role || !response.realNameStatus) {
+    if (!response.accountId || !response.role || !response.realNameStatus) {
       throw new Error('登录响应数据不完整')
     }
 
@@ -43,7 +43,7 @@ async function handleLogin() {
     const isPhone = /^1\d{10}$/.test(loginAccount)
 
     setCurrentUser({
-      userId: response.userId,
+      accountId: response.accountId,
       nickname: isPhone ? `用户${loginAccount.slice(-4)}` : loginAccount,
       phone: isPhone ? loginAccount : undefined,
       role: response.role,
