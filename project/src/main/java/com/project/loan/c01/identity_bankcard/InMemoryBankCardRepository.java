@@ -29,4 +29,18 @@ public class InMemoryBankCardRepository implements BankCardRepository {
                 .filter(card -> card.getAccountId().equals(accountId))
                 .toList();
     }
+
+    @Override
+    public BankCard findByCardIdAndAccountId(
+            String cardId,
+            String accountId) {
+        if (cardId == null || accountId == null) {
+            return null;
+        }
+        return bankCards.stream()
+                .filter(card -> card.getCardId().equals(cardId)
+                        && card.getAccountId().equals(accountId))
+                .findFirst()
+                .orElse(null);
+    }
 }

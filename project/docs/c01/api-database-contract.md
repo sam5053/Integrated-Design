@@ -8,18 +8,18 @@
 - UC-04 贷款申请
 - UC-05 还款
 
-文档版本：2026-12-01
+文档版本：2026-12-04
 
 依据：
 
 - C01：`project/src/main/java/com/project/loan/c01` 下的注册、登录、实名与银行卡用例源码。
 - C02：`project/docs/c01/接口文档.md` 中的 UC-04、UC-05 原始接口需求。
 
-> UC-01、UC-02、UC-03 本文列出的全部 HTTP 接口均已通过 Spring MVC 实现，当前使用内存仓储和本地实名核验模拟器供联调。数据库实施基线固定为 MySQL 8.0 + MyBatis-Plus，但当前源码尚未提供数据库 Mapper 和仓储实现类。当前也没有 HTTP 会话实现。请求 DTO、Command、Result 均使用 Java record；业务字段严格依据当前 Command、Result 和 Entity 类。
+> UC-01、UC-02、UC-03，UC-04 的申请列表、银行卡查询、申请提交和模拟合同签署，以及 UC-05 的本月应还和还款细则查询接口均已通过 Spring MVC 实现，当前使用内存仓储和本地文件存储模拟器供联调。数据库实施基线固定为 MySQL 8.0 + MyBatis-Plus，但当前源码尚未提供数据库 Mapper 和持久化仓储实现类。当前没有正式 HTTP 会话实现。请求 DTO、Command、Result 和领域结果主要使用 Java record；业务字段严格依据当前 Command、Result 和 Entity 类。
 
 > 账户标识统一为 `accountId`。登录响应、银行卡查询请求、内部 Command、领域对象和数据库外键不再使用 `userId`。
 
-> C02 当前只有原始接口需求，尚无 Controller、请求 DTO、业务状态枚举或数据库实现。本文第 11 章将原始接口补成可联调的契约草稿；其中路由、枚举和校验规则属于数据库实施建议，落地代码前仍需由前后端确认。C02 的请求与响应字段统一使用英文驼峰命名，原始中文字段的对应关系见第 11.2 节；数据库列使用英文蛇形命名。
+> C02 的 UC-04 和 UC-05 查询接口已按第 11 章契约实现 Controller、请求 DTO、业务状态、领域对象、读模型端口和内存适配器。还款计划生成和实际支付仍未定义；本地还款查询只读取通过模拟存储注入的 `repayment_plan` 数据。C02 的请求与响应字段统一使用英文驼峰命名，数据库列使用英文蛇形命名。
 
 ## C01 当前实现
 
@@ -829,7 +829,7 @@ WHERE phone = ?;
 | 7.1 | `POST /api/repayments/current-month` | `application/json` | 查询本月应还及明细入口 |
 | 7.2 | `POST /api/repayments/detail` | `application/json` | 查询单笔还款细则 |
 
-路由、业务状态名和文件校验参数是本文为使接口可联调而补全的建议值，原始接口文档没有给出。C02 尚未落地代码；这些建议不能被视为当前已实现能力。
+UC-04 的四个路由已由 `com.project.loan.c02.loanapplication` 包实现，包含申请列表、申请提交和模拟合同签署；银行卡查询继续复用 C01。UC-05 的两个还款查询接口由 `com.project.loan.c02.repayment` 包实现。当前 C02 仓储、合同、还款计划、申请材料和查询数据均为进程内模拟实现，应用重启后数据会丢失。
 
 跨模块约束：
 
@@ -886,6 +886,7 @@ HTTP 错误体沿用统一结构：
   "status": "SUCCESS",
   "applications": [
     {
+      "applicationId": "f21a78f8-a4ce-44b0-8b50-921745a2215e",
       "loanAmount": 50000.00,
       "applicationDate": "2026-12-01T02:15:30Z",
       "bankName": "示例银行",
@@ -909,6 +910,7 @@ HTTP 错误体沿用统一结构：
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
+| `applicationId` | string | 贷款申请稳定 ID，后续签署合同必须使用 |
 | `loanAmount` | number | 贷款申请金额，保留两位小数 |
 | `applicationDate` | string | `applied_at` 的 ISO-8601 UTC 时间 |
 | `bankName` | string | 申请所用银行卡的银行名称 |
@@ -935,7 +937,7 @@ HTTP 错误体沿用统一结构：
 | `ACCOUNT_NOT_FOUND` | 账户不存在 |
 | `INVALID_INPUT` | 绕过 HTTP 校验直接调用应用服务 |
 
-申请列表按 `applied_at DESC, application_id DESC` 排序，空数组表示没有申请，不返回 `null`。
+申请列表按 `applied_at DESC, application_id DESC` 排序，空数组表示没有申请，不返回 `null`。`applicationId` 是列表进入合同签署流程所需的字段，前端不得根据银行卡号或申请时间自行拼接申请标识。
 
 ### 11.4 UC-04：获取用户所有已绑定银行卡
 
@@ -1005,6 +1007,7 @@ HTTP 错误体沿用统一结构：
 |---|---|---|---|
 | `accountId` | string | 是 | 当前账户 ID |
 | `loanAmount` | number | 是 | 申请金额，必须大于 0，最多两位小数 |
+| `loanTerm` | number | 是 | 贷款期限，在半年、一年、两年、六年间选择 |
 | `cardId` | string | 是 | 从 11.4 银行卡列表取得的当前账户银行卡 ID |
 | `applyFile` | file | 是 | 申请材料文件 |
 
@@ -1013,6 +1016,7 @@ HTTP 错误体沿用统一结构：
 ```text
 accountId=9d7f34f8-74cf-4cc4-a05c-a40a0d66c3cc
 loanAmount=50000.00
+loanTerm=0.5
 cardId=ed82d8ec-d136-4e52-9486-5945ed59f9b4
 applyFile=@application.pdf
 ```
@@ -1052,6 +1056,8 @@ applyFile=@application.pdf
 | `UPLOAD_FAILED` | 文件存储失败 | 提示稍后重试 |
 
 原文档没有给出文件格式和大小限制。实施前建议统一确认，例如“PDF/JPEG/PNG，单文件不超过 10 MB”。无论最终参数为何，服务端都必须校验，不能只依赖前端选择器。
+
+当前本地实现采用上述建议值：仅接受 `application/pdf`、`image/jpeg`、`image/png`，单文件不超过 10 MB。申请材料保存在内存对象存储模拟器中，只把模拟存储键写入申请记录。
 
 提交顺序：
 
@@ -1097,6 +1103,8 @@ applyFile=@application.pdf
 ```
 
 原文档明确暂不实现电子签名，因此当前阶段 `status` 默认返回 `SUCCESS`。这并不表示可以跳过申请归属、申请状态和重复签署检查。即使签名暂为模拟，也应生成并持久化稳定的 `contractId`，否则页面刷新后无法再次定位合同。
+
+当前 Spring MVC 接口已经实现状态和重复签署检查，并在内存仓储中生成稳定 `contractId`。接口当前仍只提交 `applicationId`，而项目尚无 HTTP 会话；因此本地实现暂按申请 ID 定位记录。生产环境必须从可信登录会话取得 `accountId`，再按 `applicationId + accountId` 校验申请归属。
 
 建议失败状态：
 
@@ -1172,6 +1180,15 @@ applyFile=@application.pdf
 
 “本月”由服务端计算，查询参数应转换为 `[monthStart, nextMonthStart)` 的日期范围，避免使用 `YEAR(due_date)`、`MONTH(due_date)` 导致索引失效，也避免依赖数据库服务器默认时区。
 
+当前实现按 `Asia/Shanghai` 计算自然月，并直接从还款计划读取剩余应还金额，不做利息重算：
+
+```text
+dueThisMonth = max(total_due - paid_amount, 0)
+totalDueThisMonth = Σ dueThisMonth
+```
+
+本月应还查询使用内存还款计划存储模拟 `repayment_plan`。计划生成仍属于其他业务流程，目前没有自动生成接口；联调前必须向 `InMemoryRepaymentPlanStore` 写入受控测试计划，否则查询返回成功、总额 `0` 和空数组。
+
 ### 11.8 UC-05：查询每笔还款细则
 
 `POST /api/repayments/detail`
@@ -1235,6 +1252,8 @@ applyFile=@application.pdf
 | `INVALID_INPUT` | 绕过 HTTP 校验直接调用应用服务 | 提示刷新后重试 |
 
 还款细则请求只有 `repaymentId`，没有 `accountId` 字段。服务端必须先由登录会话确定账户，再按“还款计划 → 贷款申请 → 账户”链路校验归属；不能仅按 `repaymentId` 返回数据。
+
+当前项目尚无正式登录会话，因此本地实现通过请求头 `X-Account-Id` 模拟可信当前账户；请求体仍严格只包含 `repaymentId`。生产接入时必须由认证会话的 `CurrentAccountProvider` 替换该本地来源，不能接受客户端自行声明其他账户。
 
 ### 11.9 前端推荐调用顺序
 

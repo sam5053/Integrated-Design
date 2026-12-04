@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 /*
  * UC-10 REST 联调测试。
- * 审核员账户通过注册 + 登录取得 userId；谁是审核员由
+ * 审核员账户通过注册 + 登录取得 accountId；谁是审核员由
  * c04.review.reviewer-usernames 配置决定，默认 reviewer01。
  */
 @SpringBootTest
@@ -177,7 +177,7 @@ class BorrowerReviewRestTest {
         JsonNode body = objectMapper.readTree(
                 result.getResponse().getContentAsString()
         );
-        return body.path("userId").asText();
+        return body.path("accountId").asText();
     }
 
     private String searchBody(String reviewerId,
