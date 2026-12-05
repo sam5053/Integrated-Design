@@ -1,3 +1,4 @@
+// 账户与身份模块共享的枚举和接口数据结构。
 export type UserRole = 'BORROWER' | 'REVIEWER'
 
 export type RealNameStatus = 'UNVERIFIED' | 'VERIFIED'
@@ -61,6 +62,7 @@ export interface VerifyIdentityResult {
 }
 
 export interface CurrentUser {
+  // accountId 是各业务接口定位当前用户数据的稳定标识。
   accountId: string
   nickname?: string
   phone?: string

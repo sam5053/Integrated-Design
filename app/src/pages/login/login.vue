@@ -1,19 +1,24 @@
 <script setup lang="ts">
+// 登录页负责收集账号和密码，并把登录成功后的用户快照写入运行时状态。
 import { computed, ref } from 'vue'
 import { loginByRole } from '@/services/authApi'
 import { setCurrentUser } from '@/services/currentUser'
 
+// 表单输入：account 可填用户名或手机号。
 const account = ref('')
 const password = ref('')
+// 交互状态：控制密码显示、请求进度和错误提示。
 const showPassword = ref(false)
 const loading = ref(false)
 const errorMessage = ref('')
 
+// 登录按钮是否可用，由当前输入和请求状态自动派生。
 const canSubmit = computed(() => {
   return account.value.length > 0 && password.value.length >= 6 && !loading.value
 })
 
 async function handleLogin() {
+  // 每次提交先清除旧错误，再执行前端必填校验。
   errorMessage.value = ''
 
   if (account.value.trim().length === 0) {
@@ -29,6 +34,7 @@ async function handleLogin() {
   loading.value = true
 
   try {
+    // 页面层只传业务字段，Mock/真实请求的选择由 authApi 内部处理。
     const response = await loginByRole({
       account: account.value.trim(),
       password: password.value,
@@ -40,6 +46,7 @@ async function handleLogin() {
     }
 
     const loginAccount = account.value.trim()
+    // 手机号登录时用后四位生成展示昵称，避免首页直接暴露完整手机号。
     const isPhone = /^1\d{10}$/.test(loginAccount)
 
     setCurrentUser({
@@ -66,6 +73,7 @@ async function handleLogin() {
 }
 
 function goRegister() {
+  // 保留登录页在导航栈中，注册成功后统一回到登录流程。
   uni.navigateTo({ url: '/pages/register/register' })
 }
 </script>

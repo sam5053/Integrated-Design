@@ -7,6 +7,7 @@ import type {
   QueryBankCardsResult,
 } from '@/types/bankCard'
 
+// Mock 内部保留完整卡号用于查重，对外响应只暴露 cardId 和脱敏卡号。
 interface MockBankCard {
   cardId: string
   accountId: string
@@ -62,6 +63,7 @@ export async function bindBankCard(
   if (USE_MOCK) {
     await wait()
 
+    // 先按接口业务状态校验，保证 Mock 与真实后端的失败语义一致。
     if (!request.accountId.trim() || !request.cardNumber.trim() || !request.bankName.trim()) {
       result = failure('INVALID_INPUT')
     } else if (!runtime.__mockVerifiedAccountIds?.has(request.accountId)) {
@@ -98,6 +100,7 @@ export async function bindBankCard(
 }
 
 function maskCardNumber(cardNumber: string) {
+  // 与后端保持一致，只展示卡号后四位。
   if (cardNumber.length <= 4) {
     return '**** **** **** ****'
   }

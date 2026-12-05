@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 根组件只处理应用级启动事件，业务页面由 uni-app 路由管理。
 import { onLaunch } from '@dcloudio/uni-app'
 
 onLaunch(() => {
@@ -7,6 +8,7 @@ onLaunch(() => {
 </script>
 
 <style>
+/* 全局基础样式：页面背景、字体和原生控件重置。 */
 page {
   min-height: 100%;
   color: #172421;

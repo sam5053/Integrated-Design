@@ -33,6 +33,54 @@
       }
     },
     {
+      "path": "pages/loan/applications",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的申请",
+        "backgroundColor": "#f4f7f5"
+      }
+    },
+    {
+      "path": "pages/loan/new",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "新增申请",
+        "backgroundColor": "#f4f7f5"
+      }
+    },
+    {
+      "path": "pages/loan/contract",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "合同",
+        "backgroundColor": "#f4f7f5"
+      }
+    },
+    {
+      "path": "pages/repayment/summary",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "还款",
+        "backgroundColor": "#f4f7f5"
+      }
+    },
+    {
+      "path": "pages/repayment/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "还款详情",
+        "backgroundColor": "#f4f7f5"
+      }
+    },
+    {
+      "path": "pages/repayment/pay",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "还款",
+        "backgroundColor": "#f4f7f5"
+      }
+    },
+    {
       "path": "pages/register/register",
       "style": {
         "navigationStyle": "custom",

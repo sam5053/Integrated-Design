@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 银行卡页加载当前账户绑定的卡，并负责进入绑卡流程。
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { queryBankCards } from '@/services/bankCardApi'
@@ -11,6 +12,7 @@ const loading = ref(false)
 const errorMessage = ref('')
 
 onShow(async () => {
+  // 页面返回时重新查询，确保新绑定的银行卡立即出现在列表中。
   const user = getCurrentUser()
 
   if (!user) {
@@ -41,6 +43,7 @@ function goBack() {
 }
 
 function addCard() {
+  // 未实名账户不能绑定银行卡，前端先做入口拦截。
   if (!verified.value) {
     uni.showToast({ title: '请先完成实名认证', icon: 'none' })
     return
@@ -50,6 +53,7 @@ function addCard() {
 }
 
 function openIdentity() {
+  // 空状态中的快捷入口，直接进入实名认证。
   uni.navigateTo({ url: '/pages/real-name/real-name' })
 }
 </script>

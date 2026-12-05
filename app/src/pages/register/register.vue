@@ -1,15 +1,19 @@
 <script setup lang="ts">
+// 注册页收集用户名、手机号和密码，提交成功后回到登录页。
 import { computed, ref } from 'vue'
 import { registerAccount } from '@/services/authApi'
 
+// 表单字段与确认密码分开保存，便于在提交前做一致性校验。
 const username = ref('')
 const phone = ref('')
 const password = ref('')
 const confirmPassword = ref('')
+// 交互状态用于控制密码显示、提交中状态和错误文案。
 const showPassword = ref(false)
 const loading = ref(false)
 const errorMessage = ref('')
 
+// 只有字段完整、两次密码一致且没有请求进行中时才允许提交。
 const canSubmit = computed(() => {
   return (
     username.value.trim().length > 0 &&
@@ -22,6 +26,7 @@ const canSubmit = computed(() => {
 })
 
 async function handleRegister() {
+  // 先做前端校验，服务端仍会再次校验唯一性和字段合法性。
   errorMessage.value = ''
 
   if (!username.value.trim()) {
@@ -67,6 +72,7 @@ async function handleRegister() {
       uni.reLaunch({ url: '/pages/login/login' })
     }, 500)
   } catch (error) {
+    // authApi 会把用户名/手机号重复等业务状态转换成可展示的错误。
     errorMessage.value = error instanceof Error ? error.message : '注册失败'
   } finally {
     loading.value = false
@@ -74,6 +80,7 @@ async function handleRegister() {
 }
 
 function goLogin() {
+  // 使用 reLaunch 清空注册页导航栈，回到登录入口。
   uni.reLaunch({ url: '/pages/login/login' })
 }
 </script>
