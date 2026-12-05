@@ -1,14 +1,17 @@
 <script setup lang="ts">
+// 新增银行卡页提交银行名称和银行卡号，完整卡号不会在列表中展示。
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { bindBankCard } from '@/services/bankCardApi'
 import { getCurrentUser } from '@/services/currentUser'
 
+// 表单字段与请求状态。
 const bankName = ref('')
 const cardNumber = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
 
+// 卡号允许输入空格，但提交前会去掉空格并校验为数字。
 const canSubmit = computed(() => {
   return (
     bankName.value.trim().length > 0 &&
@@ -19,6 +22,7 @@ const canSubmit = computed(() => {
 })
 
 onShow(() => {
+  // 直接进入绑卡页时也要校验登录状态和实名状态。
   const user = getCurrentUser()
 
   if (!user) {
@@ -35,6 +39,7 @@ onShow(() => {
 })
 
 async function submit() {
+  // 先做本地校验，随后由接口层检查银行卡唯一性和账户归属。
   errorMessage.value = ''
 
   if (!bankName.value.trim()) {
@@ -80,6 +85,7 @@ async function submit() {
 }
 
 function goBack() {
+  // 绑定成功返回列表，列表页 onShow 会自动刷新。
   uni.navigateBack()
 }
 </script>
@@ -94,7 +100,6 @@ function goBack() {
 
     <view class="form">
       <text class="form-title">填写银行卡信息</text>
-      <text class="form-hint">请绑定已完成实名认证的本人银行卡</text>
 
       <text class="label">开户银行</text>
       <input
@@ -116,7 +121,6 @@ function goBack() {
         placeholder="请输入银行卡号"
       />
 
-      <text class="security-note">完整卡号仅用于提交绑定，页面只展示脱敏卡号</text>
       <text v-if="errorMessage" class="error">{{ errorMessage }}</text>
 
       <button class="button" :disabled="!canSubmit" @tap="submit">
@@ -169,16 +173,10 @@ function goBack() {
 
 .form-title {
   display: block;
+  margin-bottom: 34rpx;
   font-size: 34rpx;
   font-weight: 700;
   color: #172421;
-}
-
-.form-hint {
-  display: block;
-  margin: 10rpx 0 34rpx;
-  font-size: 21rpx;
-  color: #83908b;
 }
 
 .label {
@@ -196,16 +194,6 @@ function goBack() {
   border: 1rpx solid #dbe4de;
   border-radius: 10rpx;
   background: #f9fbfa;
-}
-
-.security-note {
-  display: block;
-  padding: 18rpx 20rpx;
-  font-size: 20rpx;
-  line-height: 1.6;
-  color: #65736e;
-  border-radius: 10rpx;
-  background: #f2f7f4;
 }
 
 .error {

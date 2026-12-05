@@ -1,14 +1,18 @@
 <script setup lang="ts">
+// 首页汇总当前账户状态，并提供实名、银行卡、贷款和还款入口。
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { clearCurrentUser, getCurrentUser } from '@/services/currentUser'
 import type { CurrentUser } from '@/types/auth'
 
 const user = ref<CurrentUser | null>(null)
+// verified 是多个入口共用的实名状态派生值。
 const verified = computed(() => user.value?.realNameStatus === 'VERIFIED')
-const displayName = computed(() => user.value?.nickname || '用户')
+// 无论使用用户名还是手机号登录，首页都展示登录响应中的用户名字段。
+const displayName = computed(() => user.value?.username || '用户')
 
 onShow(() => {
+  // 每次回到首页都重新读取运行时用户，确保实名状态即时更新。
   user.value = getCurrentUser()
 
   if (!user.value) {
@@ -17,17 +21,19 @@ onShow(() => {
 })
 
 function openIdentity() {
+  // 已实名时不再进入认证表单。
   if (verified.value) return
   uni.navigateTo({ url: '/pages/real-name/real-name' })
 }
 
 function openLoan() {
+  // 贷款、银行卡和还款都受实名状态限制。
   if (!verified.value) {
     uni.showToast({ title: '请先完成实名认证', icon: 'none' })
     return
   }
 
-  uni.showToast({ title: '贷款申请功能暂未开放', icon: 'none' })
+  uni.navigateTo({ url: '/pages/loan/applications' })
 }
 
 function openBankCards() {
@@ -39,7 +45,17 @@ function openBankCards() {
   uni.navigateTo({ url: '/pages/bank-card/bank-card' })
 }
 
+function openRepayment() {
+  if (!verified.value) {
+    uni.showToast({ title: '请先完成实名认证', icon: 'none' })
+    return
+  }
+
+  uni.navigateTo({ url: '/pages/repayment/summary' })
+}
+
 function logout() {
+  // 退出前二次确认，清除内存用户后重新进入登录页。
   uni.showModal({
     title: '退出登录',
     content: '确定退出当前账号吗？',
@@ -64,6 +80,7 @@ function logout() {
     </view>
 
     <view class="content">
+      <!-- 当前账户问候与实名状态 -->
       <view class="user-card">
         <view class="user-copy">
           <text class="greeting">你好，{{ displayName }}</text>
@@ -80,6 +97,7 @@ function logout() {
 
       <text class="section-title">常用功能</text>
 
+      <!-- 四个业务入口按实名、银行卡、贷款、还款排列 -->
       <view class="menu">
         <view
           class="menu-item"
@@ -97,6 +115,17 @@ function logout() {
           <text v-else class="arrow">›</text>
         </view>
 
+        <view class="menu-item" @tap="openBankCards">
+          <view class="item-icon">卡</view>
+          <view class="item-text">
+            <text class="item-title">银行卡</text>
+            <text class="item-desc">
+              {{ verified ? '查看和绑定银行卡' : '完成实名认证后可用' }}
+            </text>
+          </view>
+          <text class="arrow">›</text>
+        </view>
+
         <view class="menu-item" @tap="openLoan">
           <view class="item-icon">借</view>
           <view class="item-text">
@@ -106,13 +135,11 @@ function logout() {
           <text class="arrow">›</text>
         </view>
 
-        <view class="menu-item" @tap="openBankCards">
-          <view class="item-icon">卡</view>
+        <view class="menu-item" @tap="openRepayment">
+          <view class="item-icon">还</view>
           <view class="item-text">
-            <text class="item-title">银行卡</text>
-            <text class="item-desc">
-              {{ verified ? '查看和绑定银行卡' : '完成实名认证后可用' }}
-            </text>
+            <text class="item-title">还款</text>
+            <text class="item-desc">查看本月应还和还款明细</text>
           </view>
           <text class="arrow">›</text>
         </view>

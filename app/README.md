@@ -49,6 +49,7 @@ Content-Type: application/json
 {
   "loginStatus": "SUCCESS",
   "accountId": "account-id",
+  "username": "user_name",
   "role": "BORROWER",
   "realNameStatus": "UNVERIFIED",
   "realNameVerificationRequired": true
@@ -114,10 +115,19 @@ Content-Type: application/json
 - `src/pages/home/home.vue`：用户首页。
 - `src/pages/bank-card/bank-card.vue`：已绑定银行卡列表和新增入口。
 - `src/pages/bank-card/bind.vue`：银行名称与银行卡号绑定页面。
+- `src/pages/loan/applications.vue`：我的贷款申请列表和合同入口。
+- `src/pages/loan/new.vue`：提交贷款金额、期限、银行卡和申请附件。
+- `src/pages/repayment/summary.vue`：本月应还总额和还款明细列表。
+- `src/pages/repayment/detail.vue`：单笔还款对应的贷款详细信息。
+- `src/pages/repayment/pay.vue`：还款操作占位页面。
 - `src/services/authApi.ts`：登录、注册和实名认证请求。
 - `src/services/bankCardApi.ts`：银行卡查询和绑定请求。
+- `src/services/loanApplicationApi.ts`：贷款申请查询和 multipart 提交。
+- `src/services/repaymentApi.ts`：本月应还和还款详情查询。
 - `src/services/currentUser.ts`：只在当前运行内存中保存用户。
 - `src/types/auth.ts`：前后端数据结构。
 - `src/types/bankCard.ts`：银行卡接口数据结构。
+- `src/types/loanApplication.ts`：贷款申请接口数据结构。
+- `src/types/repayment.ts`：还款接口数据结构。
 
 App 关闭或重新启动后，内存中的当前用户会消失，因此必须重新登录。

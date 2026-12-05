@@ -8,9 +8,11 @@ import type {
 } from '@/types/auth'
 import { postJson, USE_MOCK } from '@/services/apiClient'
 
+// 固定演示账号占用这两个值，防止 Mock 注册时覆盖默认登录账号。
 const reservedUsernames = new Set(['13800138000'])
 const reservedPhones = new Set(['13800138000'])
 
+// 使用 globalThis 保存 Mock 状态，使同一运行周期内的页面共享账户数据。
 const runtime = globalThis as typeof globalThis & {
   __mockAccount?: {
     accountId: string
@@ -51,6 +53,7 @@ export async function loginByRole(command: LoginCommand): Promise<LoginResult> {
     return {
       loginStatus: 'SUCCESS',
       accountId: mockAccount.accountId,
+      username: mockAccount.username,
       role: 'BORROWER',
       realNameStatus: mockAccount.realNameStatus,
       realNameVerificationRequired: mockAccount.realNameStatus === 'UNVERIFIED',
@@ -59,6 +62,7 @@ export async function loginByRole(command: LoginCommand): Promise<LoginResult> {
 
   const result = await postJson<LoginResult>('/api/auth/login', command)
 
+  // HTTP 200 仍可能包含业务失败，必须继续检查 loginStatus。
   if (result.loginStatus !== 'SUCCESS') {
     throw new Error(loginMessage(result.loginStatus))
   }
@@ -113,6 +117,7 @@ export async function registerAccount(
 export async function verifyIdentity(
   request: VerifyIdentityRequest,
 ): Promise<VerifyIdentityResult> {
+  // Mock 模式直接标记实名成功，并记录可绑定银行卡的账户 ID。
   if (USE_MOCK) {
     await wait()
     mockAccount.realNameStatus = 'VERIFIED'
@@ -136,6 +141,7 @@ export async function verifyIdentity(
 }
 
 function loginMessage(status: LoginResult['loginStatus']) {
+  // 将接口状态集中转换为页面可直接展示的中文提示。
   const messages: Record<LoginResult['loginStatus'], string> = {
     SUCCESS: '登录成功',
     INVALID_INPUT: '请填写账号、密码和登录角色',

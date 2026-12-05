@@ -1,3 +1,4 @@
+// 补充 Vite 环境变量和 .vue 模块的 TypeScript 类型声明。
 /// <reference types="vite/client" />
 
 declare module '*.vue' {

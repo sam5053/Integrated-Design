@@ -1,3 +1,4 @@
+// 银行卡绑定的业务状态与接口契约保持一致。
 export type BankCardBindingStatus =
   | 'SUCCESS'
   | 'INVALID_INPUT'
@@ -23,6 +24,7 @@ export interface QueryBankCardsRequest {
 }
 
 export interface BankCardSummary {
+  // cardId 用于提交贷款申请；完整卡号不会返回前端。
   cardId: string
   bankName: string
   maskedCardNumber: string

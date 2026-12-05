@@ -1,18 +1,22 @@
 <script setup lang="ts">
+// 实名认证页提交姓名与身份证号，并刷新当前用户的实名状态。
 import { computed, ref } from 'vue'
 import { verifyIdentity } from '@/services/authApi'
 import { getCurrentUser, setCurrentUser } from '@/services/currentUser'
 
+// 表单字段和认证请求状态。
 const name = ref('')
 const idCard = ref('')
 const loading = ref(false)
 const errorMessage = ref('')
 
+// 姓名和身份证号都填写后才允许发起认证请求。
 const canSubmit = computed(() => {
   return name.value.trim().length > 0 && idCard.value.length > 0 && !loading.value
 })
 
 async function submit() {
+  // 身份证号在页面层先做 18 位格式校验，最终结果仍以接口为准。
   errorMessage.value = ''
 
   if (!name.value.trim()) {
@@ -34,6 +38,7 @@ async function submit() {
   loading.value = true
 
   try {
+    // 实名接口使用 accountId 标识当前账户，不使用页面生成的用户 ID。
     const response = await verifyIdentity({
       accountId: user.accountId,
       realName: name.value.trim(),
@@ -61,6 +66,7 @@ async function submit() {
 }
 
 function goBack() {
+  // 返回首页而不是 navigateBack，避免认证后停留在旧页面状态。
   uni.reLaunch({ url: '/pages/home/home' })
 }
 </script>

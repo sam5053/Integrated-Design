@@ -46,7 +46,7 @@ try {
     path: join(screenshotDir, 'register-app.png'),
     fullPage: true,
   })
-  await page.locator('uni-button.button').click()
+  await page.locator('uni-button.button').tap()
   await page.getByText('确认密码', { exact: true }).waitFor({
     state: 'detached',
     timeout: 10000,
@@ -131,6 +131,103 @@ try {
     fullPage: true,
   })
 
+  await page.getByText('返回', { exact: true }).click()
+  await page.getByText('贷款申请', { exact: true }).click()
+  await page.getByText('我的申请', { exact: true }).waitFor()
+  await page.getByText(/50,000\.00/).waitFor()
+  await assertNoHorizontalOverflow(page)
+  await page.screenshot({
+    path: join(screenshotDir, 'loan-applications.png'),
+    fullPage: true,
+  })
+
+  await page.getByText('签署合同 ›', { exact: true }).click()
+  await page.getByText('合同已签署', { exact: true }).waitFor({
+    timeout: 10000,
+  })
+  await assertNoHorizontalOverflow(page)
+  await page.screenshot({
+    path: join(screenshotDir, 'loan-applications-signed.png'),
+    fullPage: true,
+  })
+  await page.waitForTimeout(600)
+
+  await page.locator('uni-button.new-application').click()
+  await page.locator('uni-text.select-title').getByText('中国工商银行', {
+    exact: true,
+  }).waitFor()
+  await page.getByLabel('申请金额').locator('input').fill('12345.67')
+  await page.getByText('2 年', { exact: true }).click()
+  const fileChooserPromise = page.waitForEvent('filechooser')
+  await page.getByText('添加附件', { exact: true }).click()
+  const fileChooser = await fileChooserPromise
+  await fileChooser.setFiles({
+    name: 'loan-application.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\nLoan application test\n%%EOF'),
+  })
+  await page.getByText('loan-application.pdf', { exact: true }).waitFor()
+  await assertNoHorizontalOverflow(page)
+  await page.screenshot({
+    path: join(screenshotDir, 'loan-new.png'),
+    fullPage: true,
+  })
+  await page.locator('uni-button.button').tap()
+  await page.getByText(/12,345\.67/).waitFor({
+    timeout: 10000,
+  })
+  await page.getByText('2 年', { exact: true }).waitFor()
+  await assertNoHorizontalOverflow(page)
+  await page.screenshot({
+    path: join(screenshotDir, 'loan-applications-submitted.png'),
+    fullPage: true,
+  })
+
+  await page.getByText('返回', { exact: true }).click()
+  await page.getByText('还款', { exact: true }).click()
+  await page.getByText(/3,250\.50/).waitFor()
+  await page.locator('uni-text.summary-label').getByText('本月应还', {
+    exact: true,
+  }).waitFor()
+  await assertNoHorizontalOverflow(page)
+  await page.screenshot({
+    path: join(screenshotDir, 'repayment-summary.png'),
+    fullPage: true,
+  })
+
+  await page.getByText('#5F68B6E8', { exact: true }).click()
+  await page.getByText('还款详情', { exact: true }).waitFor()
+  await page.getByText(/50,000\.00/).waitFor()
+  await assertNoHorizontalOverflow(page)
+  await page.screenshot({
+    path: join(screenshotDir, 'repayment-detail.png'),
+    fullPage: true,
+  })
+  await page.getByText('返回', { exact: true }).click()
+
+  await page.locator('uni-text.pay-entry').click()
+  await page.locator('uni-text.title').getByText('还款', { exact: true }).waitFor()
+  await assertNoHorizontalOverflow(page)
+  await page.screenshot({
+    path: join(screenshotDir, 'repayment-pay.png'),
+    fullPage: true,
+  })
+
+  await page.getByText('返回', { exact: true }).click()
+  await page.getByText('返回', { exact: true }).click()
+  await page.getByText('退出', { exact: true }).click()
+  await page.getByText('确定', { exact: true }).click()
+  await page.getByLabel('用户名或手机号').locator('input').fill('13900000000')
+  await page.getByLabel('密码', { exact: true }).locator('input').fill('123456')
+  await page.locator('uni-button.button').click()
+  await page.getByText('你好，testuser', { exact: true }).waitFor({
+    timeout: 10000,
+  })
+  await page.screenshot({
+    path: join(screenshotDir, 'home-phone-login.png'),
+    fullPage: true,
+  })
+
   await page.reload({ waitUntil: 'networkidle' })
   await page.getByLabel('用户名或手机号').waitFor({ timeout: 10000 })
 
@@ -138,7 +235,7 @@ try {
     throw new Error(`页面运行错误：${pageErrors.join(' | ')}`)
   }
 
-  console.log('App 检查通过：注册、登录、实名认证、银行卡绑定、重新加载后重新登录。')
+  console.log('App 检查通过：贷款申请、本月应还、还款详情和还款入口。')
 } finally {
   await context.close()
   await browser.close()
