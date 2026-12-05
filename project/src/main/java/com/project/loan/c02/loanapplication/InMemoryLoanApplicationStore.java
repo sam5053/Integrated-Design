@@ -42,4 +42,14 @@ public class InMemoryLoanApplicationStore {
                 ))
                 .toList();
     }
+
+    public List<LoanApplication> findByStatus(ApplicationStatus status) {
+        if (status == null) {
+            return List.of();
+        }
+        return applications.stream()
+                .filter(application ->
+                        application.getApplicationStatus() == status)
+                .toList();
+    }
 }

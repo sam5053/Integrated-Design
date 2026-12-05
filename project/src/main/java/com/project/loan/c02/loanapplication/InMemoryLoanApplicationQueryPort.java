@@ -54,4 +54,9 @@ public class InMemoryLoanApplicationQueryPort
         );
         return summaries;
     }
+
+    @Override
+    public List<LoanApplication> findByStatus(ApplicationStatus status) {
+        return applicationStore.findByStatus(status);
+    }
 }

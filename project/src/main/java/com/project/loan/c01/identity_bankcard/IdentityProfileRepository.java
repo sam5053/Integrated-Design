@@ -7,5 +7,7 @@ public interface IdentityProfileRepository {
 
     IdentityProfile findByAccountId(String accountId);
 
+    IdentityProfile findByIdNumber(String idNumber);
+
     IdentityProfile save(IdentityProfile profile);
 }

@@ -37,6 +37,17 @@ public class InMemoryIdentityProfileRepository
     }
 
     @Override
+    public IdentityProfile findByIdNumber(String idNumber) {
+        if (idNumber == null) {
+            return null;
+        }
+        return profiles.values().stream()
+                .filter(profile -> idNumber.equals(profile.getIdNumber()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    @Override
     public IdentityProfile save(IdentityProfile profile) {
         profiles.put(profile.getAccountId(), profile);
 

@@ -72,6 +72,15 @@ public class LoanApplication {
         updatedAt = Objects.requireNonNull(now);
     }
 
+    public synchronized void markRejected(Instant now) {
+        if (applicationStatus != ApplicationStatus.SUBMITTED
+                && applicationStatus != ApplicationStatus.UNDER_REVIEW) {
+            throw new IllegalStateException("当前申请状态不能拒绝");
+        }
+        applicationStatus = ApplicationStatus.REJECTED;
+        updatedAt = Objects.requireNonNull(now);
+    }
+
     public synchronized void markContractSigned(Instant now) {
         if (applicationStatus != ApplicationStatus.APPROVED) {
             throw new IllegalStateException("只有审核通过的申请可以签署合同");

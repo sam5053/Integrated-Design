@@ -6,4 +6,6 @@ import java.util.List;
 public interface LoanApplicationQueryPort {
 
     List<LoanApplicationSummary> findByAccountId(String accountId);
+
+    List<LoanApplication> findByStatus(ApplicationStatus status);
 }

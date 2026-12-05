@@ -34,4 +34,9 @@ public class InMemoryAccountRepository implements AccountRepository {
     public Account findByAccountId(String accountId) {
         return accountStore.findByAccountId(accountId);
     }
+
+    @Override
+    public Account findByUsername(String username) {
+        return accountStore.findByUsername(username);
+    }
 }

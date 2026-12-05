@@ -6,4 +6,5 @@ public interface AccountRepository {
     public boolean existsByPhone(String phone);
     public Account save(Account account);//save时添加账户角色为Borrower
     public Account findByAccountId(String accountId);
+    public Account findByUsername(String username);
 }
