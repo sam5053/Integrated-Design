@@ -11,7 +11,5 @@ public interface RepaymentQueryPort {
             LocalDate startInclusive,
             LocalDate endExclusive);
 
-    RepaymentDetailView findDetail(
-            String repaymentId,
-            String accountId);
+    RepaymentDetailView findDetail(String repaymentId);
 }

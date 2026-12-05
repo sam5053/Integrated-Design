@@ -11,13 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/repayments")
 public class RepaymentController {
     private final RepaymentQueryUseCase repaymentQueryUseCase;
-    private final CurrentAccountProvider currentAccountProvider;
 
-    public RepaymentController(
-            RepaymentQueryUseCase repaymentQueryUseCase,
-            CurrentAccountProvider currentAccountProvider) {
+    public RepaymentController(RepaymentQueryUseCase repaymentQueryUseCase) {
         this.repaymentQueryUseCase = repaymentQueryUseCase;
-        this.currentAccountProvider = currentAccountProvider;
     }
 
     @PostMapping("/current-month")
@@ -31,8 +27,6 @@ public class RepaymentController {
     @PostMapping("/detail")
     public RepaymentDetailResult queryDetail(
             @Valid @RequestBody RepaymentDetailRequest request) {
-        return repaymentQueryUseCase.queryDetail(
-                request.toCommand(currentAccountProvider.currentAccountId())
-        );
+        return repaymentQueryUseCase.queryDetail(request.toCommand());
     }
 }

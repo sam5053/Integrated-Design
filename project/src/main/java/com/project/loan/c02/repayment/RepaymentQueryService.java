@@ -73,24 +73,14 @@ public class RepaymentQueryService implements RepaymentQueryUseCase {
     @Override
     public RepaymentDetailResult queryDetail(
             RepaymentDetailCommand command) {
-        if (command == null
-                || isBlank(command.accountId())
-                || isBlank(command.repaymentId())) {
+        if (command == null || isBlank(command.repaymentId())) {
             return RepaymentDetailResult.failure(
                     RepaymentDetailStatus.INVALID_INPUT
             );
         }
 
-        String accountId = command.accountId().trim();
-        if (accountRepository.findByAccountId(accountId) == null) {
-            return RepaymentDetailResult.failure(
-                    RepaymentDetailStatus.ACCOUNT_NOT_FOUND
-            );
-        }
-
         RepaymentDetailView detail = repaymentQueryPort.findDetail(
-                command.repaymentId().trim(),
-                accountId
+                command.repaymentId().trim()
         );
         if (detail == null) {
             return RepaymentDetailResult.failure(

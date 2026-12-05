@@ -12,10 +12,10 @@ public class RepaymentPlan {
     private final String applicationId;
     private final int periodNo;
     private final LocalDate dueDate;
-    private final BigDecimal principalDue;
-    private final BigDecimal interestDue;
+    private final BigDecimal principalDue;//本金应还金额
+    private final BigDecimal interestDue;//利息应还金额
     private final BigDecimal totalDue;
-    private BigDecimal paidAmount;
+    private BigDecimal paidAmount;//已还金额
     private RepaymentPlanStatus repaymentStatus;
     private final Instant createdAt;
     private Instant updatedAt;
@@ -89,12 +89,12 @@ public class RepaymentPlan {
         );
     }
 
-    private static boolean hasValidScale(BigDecimal amount) {
+    private static boolean hasValidScale(BigDecimal amount) {//金额最多保留两位小数
         return amount != null
                 && amount.stripTrailingZeros().scale() <= 2;
     }
 
-    public BigDecimal getOutstandingAmount() {
+    public BigDecimal getOutstandingAmount() {//剩余应还金额
         BigDecimal outstanding = totalDue.subtract(paidAmount);
         return outstanding.signum() < 0
                 ? BigDecimal.ZERO
@@ -121,7 +121,7 @@ public class RepaymentPlan {
         return applicationId;
     }
 
-    public int getPeriodNo() {
+    public int getPeriodNo() {//还款期次
         return periodNo;
     }
 

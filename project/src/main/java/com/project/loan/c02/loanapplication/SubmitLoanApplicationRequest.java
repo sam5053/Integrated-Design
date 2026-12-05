@@ -15,6 +15,9 @@ public class SubmitLoanApplicationRequest {
     @NotNull(message = "贷款金额不能为空")
     private BigDecimal loanAmount;
 
+    @NotNull(message = "贷款期限不能为空")
+    private BigDecimal loanTerm;
+
     @NotBlank(message = "银行卡ID不能为空")
     private String cardId;
 
@@ -34,6 +37,14 @@ public class SubmitLoanApplicationRequest {
 
     public void setLoanAmount(BigDecimal loanAmount) {
         this.loanAmount = loanAmount;
+    }
+
+    public BigDecimal getLoanTerm() {
+        return loanTerm;
+    }
+
+    public void setLoanTerm(BigDecimal loanTerm) {
+        this.loanTerm = loanTerm;
     }
 
     public String getCardId() {
@@ -56,6 +67,7 @@ public class SubmitLoanApplicationRequest {
         return new SubmitLoanApplicationCommand(
                 accountId,
                 loanAmount,
+                loanTerm,
                 cardId,
                 toMaterial(applyFile)
         );

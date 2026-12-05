@@ -61,9 +61,7 @@ public class InMemoryRepaymentQueryAdapter
     }
 
     @Override
-    public RepaymentDetailView findDetail(
-            String repaymentId,
-            String accountId) {
+    public RepaymentDetailView findDetail(String repaymentId) {
         RepaymentPlan plan = planStore.findById(repaymentId);
         if (plan == null) {
             return null;
@@ -72,14 +70,13 @@ public class InMemoryRepaymentQueryAdapter
         LoanApplication application = applicationRepository.findById(
                 plan.getApplicationId()
         );
-        if (application == null
-                || !accountId.equals(application.getAccountId())) {
+        if (application == null) {
             return null;
         }
 
         BankCard bankCard = bankCardRepository.findByCardIdAndAccountId(
                 application.getCardId(),
-                accountId
+                application.getAccountId()
         );
         if (bankCard == null) {
             return null;

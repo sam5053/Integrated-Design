@@ -11,6 +11,7 @@ public class LoanApplication {
     private final String accountId;
     private final String cardId;
     private final BigDecimal loanAmount;
+    private final BigDecimal loanTerm;
     private final String applyFilePath;
     private final String maskedCardNumber;
     private final Instant applicationDate;
@@ -22,6 +23,7 @@ public class LoanApplication {
             String accountId,
             String cardId,
             BigDecimal loanAmount,
+            BigDecimal loanTerm,
             String applyFilePath,
             String maskedCardNumber,
             Instant applicationDate,
@@ -31,6 +33,7 @@ public class LoanApplication {
         this.accountId = Objects.requireNonNull(accountId);
         this.cardId = Objects.requireNonNull(cardId);
         this.loanAmount = Objects.requireNonNull(loanAmount);
+        this.loanTerm = Objects.requireNonNull(loanTerm);
         this.applyFilePath = Objects.requireNonNull(applyFilePath);
         this.maskedCardNumber = Objects.requireNonNull(maskedCardNumber);
         this.applicationDate = Objects.requireNonNull(applicationDate);
@@ -42,6 +45,7 @@ public class LoanApplication {
             String accountId,
             String cardId,
             BigDecimal loanAmount,
+            BigDecimal loanTerm,
             String applyFilePath,
             String maskedCardNumber,
             Instant now) {
@@ -50,6 +54,7 @@ public class LoanApplication {
                 accountId,
                 cardId,
                 loanAmount,
+                loanTerm,
                 applyFilePath,
                 maskedCardNumber,
                 now,
@@ -89,6 +94,15 @@ public class LoanApplication {
 
     public BigDecimal getLoanAmount() {
         return loanAmount;
+    }
+
+    public BigDecimal getLoanTerm() {
+        return loanTerm;
+    }
+
+    public int getLoanTermMonths() {
+        return loanTerm.multiply(BigDecimal.valueOf(12))
+                .intValueExact();
     }
 
     public String getApplyFilePath() {

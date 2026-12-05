@@ -14,6 +14,12 @@ import org.springframework.stereotype.Service;
 /*UC-04 贷款申请列表与提交应用服务。*/
 @Service
 public class LoanApplicationService implements LoanApplicationUseCase {
+    private static final Set<BigDecimal> ALLOWED_LOAN_TERMS = Set.of(
+            new BigDecimal("0.5"),
+            BigDecimal.ONE,
+            new BigDecimal("2"),
+            new BigDecimal("6")
+    );
     private static final Set<String> ALLOWED_FILE_TYPES = Set.of(
             "application/pdf",
             "image/jpeg",
@@ -76,6 +82,11 @@ public class LoanApplicationService implements LoanApplicationUseCase {
                     LoanApplicationSubmitStatus.INVALID_LOAN_AMOUNT
             );
         }
+        if (!isValidLoanTerm(command.loanTerm())) {
+            return SubmitLoanApplicationResult.failure(
+                    LoanApplicationSubmitStatus.INVALID_LOAN_TERM
+            );
+        }
 
         String accountId = command.accountId().trim();
         String cardId = command.cardId().trim();
@@ -128,6 +139,7 @@ public class LoanApplicationService implements LoanApplicationUseCase {
                 accountId,
                 cardId,
                 command.loanAmount(),
+                command.loanTerm(),
                 storageKey,
                 bankCard.getMaskedCardNumber(),
                 Instant.now()
@@ -145,6 +157,11 @@ public class LoanApplicationService implements LoanApplicationUseCase {
         return loanAmount != null
                 && loanAmount.compareTo(BigDecimal.ZERO) > 0
                 && loanAmount.stripTrailingZeros().scale() <= 2;
+    }
+
+    private boolean isValidLoanTerm(BigDecimal loanTerm) {
+        return loanTerm != null && ALLOWED_LOAN_TERMS.stream()
+                .anyMatch(allowed -> allowed.compareTo(loanTerm) == 0);
     }
 
     private LoanApplicationSubmitStatus validateApplyFile(

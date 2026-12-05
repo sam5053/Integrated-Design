@@ -888,6 +888,7 @@ HTTP 错误体沿用统一结构：
     {
       "applicationId": "f21a78f8-a4ce-44b0-8b50-921745a2215e",
       "loanAmount": 50000.00,
+      "loanTerm": 1,
       "applicationDate": "2026-12-01T02:15:30Z",
       "bankName": "示例银行",
       "maskedCardNumber": "**** **** **** 7890",
@@ -912,6 +913,7 @@ HTTP 错误体沿用统一结构：
 |---|---|---|
 | `applicationId` | string | 贷款申请稳定 ID，后续签署合同必须使用 |
 | `loanAmount` | number | 贷款申请金额，保留两位小数 |
+| `loanTerm` | number | 申请期限，单位为年；取值为 `0.5`、`1`、`2` 或 `6` |
 | `applicationDate` | string | `applied_at` 的 ISO-8601 UTC 时间 |
 | `bankName` | string | 申请所用银行卡的银行名称 |
 | `maskedCardNumber` | string | 申请所用银行卡的脱敏卡号 |
@@ -1051,6 +1053,7 @@ applyFile=@application.pdf
 | `IDENTITY_NOT_VERIFIED` | 账户尚未实名 | 引导完成实名认证 |
 | `CARD_NOT_FOUND` | `cardId` 不存在或不属于当前账户 | 刷新银行卡列表后重新选择 |
 | `INVALID_LOAN_AMOUNT` | 金额非正数或小数位超限 | 提示修改金额 |
+| `INVALID_LOAN_TERM` | 期限不是半年、一年、两年或六年 | 提示重新选择贷款期限 |
 | `APPLY_FILE_REQUIRED` | 缺少材料 | 要求重新上传 |
 | `APPLY_FILE_INVALID` | 文件类型或内容不合法 | 提示支持的文件格式 |
 | `UPLOAD_FAILED` | 文件存储失败 | 提示稍后重试 |
@@ -1065,7 +1068,7 @@ applyFile=@application.pdf
 校验 multipart 字段
 → 校验账户和实名状态
 → 按 cardId 和 accountId 查找 bank_card，确认银行卡归属
-→ 校验金额与文件
+→ 校验金额、期限与文件
 → 保存文件并取得对象存储路径
 → 在短事务中插入 loan_application
 → 返回申请 ID、UTC 申请时间和 SUBMITTED 状态
@@ -1205,7 +1208,7 @@ totalDueThisMonth = Σ dueThisMonth
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `repaymentId` | string | 是 | 当前账户的还款计划行 ID |
+| `repaymentId` | string | 是 | 还款计划行稳定 ID |
 
 成功响应：
 
@@ -1248,12 +1251,9 @@ totalDueThisMonth = Σ dueThisMonth
 | `status` | 含义 | 前端处理 |
 |---|---|---|
 | `REPAYMENT_NOT_FOUND` | 还款记录不存在 | 返回应还列表并刷新 |
-| `REPAYMENT_NOT_OWNED` | 记录不属于当前账户 | 按无权限处理，不泄露记录存在性 |
 | `INVALID_INPUT` | 绕过 HTTP 校验直接调用应用服务 | 提示刷新后重试 |
 
-还款细则请求只有 `repaymentId`，没有 `accountId` 字段。服务端必须先由登录会话确定账户，再按“还款计划 → 贷款申请 → 账户”链路校验归属；不能仅按 `repaymentId` 返回数据。
-
-当前项目尚无正式登录会话，因此本地实现通过请求头 `X-Account-Id` 模拟可信当前账户；请求体仍严格只包含 `repaymentId`。生产接入时必须由认证会话的 `CurrentAccountProvider` 替换该本地来源，不能接受客户端自行声明其他账户。
+还款细则请求和查询服务均只使用 `repaymentId`，不要求 `accountId`，也不依赖账户请求头。服务端按还款计划定位对应申请和银行卡信息后返回细则。
 
 ### 11.9 前端推荐调用顺序
 
@@ -1299,6 +1299,7 @@ CREATE TABLE loan_application (
     account_id                  CHAR(36) NOT NULL,
     bank_card_id                CHAR(36) NOT NULL,
     loan_amount                 DECIMAL(18, 2) NOT NULL,
+    loan_term_months            SMALLINT UNSIGNED NOT NULL,
     apply_file_path             VARCHAR(512) NOT NULL,
     masked_card_number_snapshot VARCHAR(32) NOT NULL,
     application_status          VARCHAR(32) NOT NULL DEFAULT 'SUBMITTED',
@@ -1317,6 +1318,8 @@ CREATE TABLE loan_application (
         ON DELETE RESTRICT,
     CONSTRAINT chk_loan_application_amount
         CHECK (loan_amount > 0),
+    CONSTRAINT chk_loan_application_term
+        CHECK (loan_term_months IN (6, 12, 24, 72)),
     CONSTRAINT chk_loan_application_status
         CHECK (
             application_status IN (
@@ -1347,6 +1350,7 @@ CREATE TABLE loan_application (
 | `accountId` | `account_id` | 申请所属账户 |
 | `cardId` | `bank_card_id` | 稳定引用 `bank_card.card_id` |
 | `loanAmount` | `loan_amount` | 原始贷款金额 |
+| `loanTerm` | `loan_term_months` | API 按年提交，数据库以月保存：`0.5/1/2/6` 对应 `6/12/24/72` |
 | `applyFile` | `apply_file_path` | 对象存储键或服务端文件路径 |
 | `maskedCardNumber` | `masked_card_number_snapshot` | 提交时用于页面展示的脱敏卡号快照 |
 | `applicationStatus` | `application_status` | 统一英文枚举 |
@@ -1360,6 +1364,7 @@ CREATE TABLE loan_application (
 SELECT
     la.application_id,
     la.loan_amount,
+    la.loan_term_months,
     la.applied_at,
     bc.bank_name,
     la.masked_card_number_snapshot,
@@ -1370,7 +1375,7 @@ WHERE la.account_id = ?
 ORDER BY la.applied_at DESC, la.application_id DESC;
 ```
 
-应用层把结果映射为原文档响应字段，不直接暴露 `apply_file_path`、完整卡号或其他账户信息。
+应用层把 `loan_term_months` 除以 12 后映射为按年返回的 `loanTerm`，并转换为 `BigDecimal`，例如数据库值 `6` 映射为接口值 `0.5`。结果映射不直接暴露 `apply_file_path`、完整卡号或其他账户信息。
 
 ### 11.12 `loan_contract`
 
@@ -1500,12 +1505,13 @@ INSERT INTO loan_application (
     account_id,
     bank_card_id,
     loan_amount,
+    loan_term_months,
     apply_file_path,
     masked_card_number_snapshot,
     application_status,
     applied_at,
     updated_at
-) VALUES (?, ?, ?, ?, ?, ?, 'SUBMITTED', ?, ?);
+) VALUES (?, ?, ?, ?, ?, ?, ?, 'SUBMITTED', ?, ?);
 ```
 
 提交申请使用短事务：
@@ -1617,8 +1623,7 @@ JOIN loan_application la
   ON la.application_id = rp.application_id
 JOIN bank_card bc
   ON bc.card_id = la.bank_card_id
-WHERE rp.repayment_id = ?
-  AND la.account_id = ?;
+WHERE rp.repayment_id = ?;
 ```
 
 剩余期数：
@@ -1630,7 +1635,7 @@ WHERE application_id = ?
   AND repayment_status <> 'PAID';
 ```
 
-返回“不存在”和“不属于当前账户”时，业务层都应给出不泄露其他用户数据的结果。对外可以统一使用 `REPAYMENT_NOT_FOUND`，内部日志再区分 `REPAYMENT_NOT_OWNED`。
+还款记录不存在时返回 `REPAYMENT_NOT_FOUND`。
 
 ### 11.18 C02 事务、一致性与并发
 
@@ -1641,7 +1646,7 @@ WHERE application_id = ?
 | 创建申请 | 账户/银行卡校验 + 插入申请 | 外键、金额与状态 `CHECK` |
 | 签署合同 | 锁定申请 + 插入合同 + 更新申请 | 申请锁、合同申请唯一键、状态条件更新 |
 | 查询应还 | 只读，无显式事务 | `due_date` 索引、账户归属条件 |
-| 查询细则 | 只读，无显式事务 | 主键查询与账户归属条件 |
+| 查询细则 | 只读，无显式事务 | `repayment_id` 主键查询 |
 
 并发签署同一申请时，唯一键保证只有一份合同。重复请求应返回同一结果，不应因为并发而留下“合同已创建、申请仍是 APPROVED”的半完成状态。
 

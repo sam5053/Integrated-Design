@@ -4,7 +4,5 @@ package com.project.loan.c02.repayment;
 public enum RepaymentDetailStatus {
     SUCCESS,
     INVALID_INPUT,
-    ACCOUNT_NOT_FOUND,
-    REPAYMENT_NOT_FOUND,
-    REPAYMENT_NOT_OWNED
+    REPAYMENT_NOT_FOUND
 }

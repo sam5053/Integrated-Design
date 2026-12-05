@@ -37,6 +37,7 @@ public class InMemoryLoanApplicationQueryPort
             summaries.add(new LoanApplicationSummary(
                     application.getApplicationId(),
                     application.getLoanAmount(),
+                    application.getLoanTerm(),
                     application.getApplicationDate(),
                     bankCard.getBankName(),
                     application.getMaskedCardNumber(),

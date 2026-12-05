@@ -60,6 +60,7 @@ class LoanApplicationFlowRestTest {
                                 ))
                                 .param("accountId", accountId)
                                 .param("loanAmount", "50000.00")
+                                .param("loanTerm", "1")
                                 .param("cardId", cardId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
@@ -85,6 +86,8 @@ class LoanApplicationFlowRestTest {
                         .value(applicationId))
                 .andExpect(jsonPath("$.applications[0].loanAmount")
                         .value(50000.00))
+                .andExpect(jsonPath("$.applications[0].loanTerm")
+                        .value(1))
                 .andExpect(jsonPath("$.applications[0].bankName")
                         .value("示例银行"))
                 .andExpect(jsonPath("$.applications[0].maskedCardNumber")
@@ -148,6 +151,7 @@ class LoanApplicationFlowRestTest {
                         ))
                         .param("accountId", unverifiedAccountId)
                         .param("loanAmount", "1000.00")
+                        .param("loanTerm", "1")
                         .param("cardId", "missing-card"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status")
@@ -168,10 +172,21 @@ class LoanApplicationFlowRestTest {
                         ))
                         .param("accountId", accountId)
                         .param("loanAmount", "1000.001")
+                        .param("loanTerm", "1")
                         .param("cardId", cardId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status")
                         .value("INVALID_LOAN_AMOUNT"));
+
+        mockMvc.perform(multipart("/api/loan-applications")
+                        .file(validPdf())
+                        .param("accountId", accountId)
+                        .param("loanAmount", "1000.00")
+                        .param("loanTerm", "3")
+                        .param("cardId", cardId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status")
+                        .value("INVALID_LOAN_TERM"));
     }
 
     @Test
@@ -189,6 +204,7 @@ class LoanApplicationFlowRestTest {
                         .file(validPdf())
                         .param("accountId", otherAccountId)
                         .param("loanAmount", "1000.00")
+                        .param("loanTerm", "1")
                         .param("cardId", cardId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CARD_NOT_FOUND"));
@@ -196,6 +212,7 @@ class LoanApplicationFlowRestTest {
         mockMvc.perform(multipart("/api/loan-applications")
                         .param("accountId", ownerAccountId)
                         .param("loanAmount", "1000.00")
+                        .param("loanTerm", "1")
                         .param("cardId", cardId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status")
@@ -210,6 +227,7 @@ class LoanApplicationFlowRestTest {
                         ))
                         .param("accountId", ownerAccountId)
                         .param("loanAmount", "1000.00")
+                        .param("loanTerm", "1")
                         .param("cardId", cardId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status")

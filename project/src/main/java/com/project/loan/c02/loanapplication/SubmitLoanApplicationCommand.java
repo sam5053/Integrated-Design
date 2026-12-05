@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 public record SubmitLoanApplicationCommand(
         String accountId,
         BigDecimal loanAmount,
+        BigDecimal loanTerm,
         String cardId,
         LoanApplicationMaterial applyFile
 ) {

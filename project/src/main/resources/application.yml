@@ -9,6 +9,11 @@ spring:
 server:
   port: 8080
 
+c02:
+  repayment:
+    # 本地等额本息计算使用的小数年化利率，例如 0.06 表示 6%。
+    annual-interest-rate: 0.06
+
 # C04 本地联调配置，接入 C01 的账户角色字段后可删除 c04.review.reviewer-usernames。
 c04:
   review:

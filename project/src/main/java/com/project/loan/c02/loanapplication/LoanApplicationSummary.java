@@ -7,6 +7,7 @@ import java.time.Instant;
 public record LoanApplicationSummary(
         String applicationId,
         BigDecimal loanAmount,
+        BigDecimal loanTerm,
         Instant applicationDate,
         String bankName,
         String maskedCardNumber,

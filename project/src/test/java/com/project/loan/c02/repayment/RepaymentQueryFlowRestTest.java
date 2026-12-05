@@ -112,10 +112,6 @@ class RepaymentQueryFlowRestTest {
                         .value(1500.00));
 
         mockMvc.perform(post("/api/repayments/detail")
-                        .header(
-                                HeaderCurrentAccountProvider.ACCOUNT_HEADER,
-                                accountId
-                        )
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"repaymentId":"%s"}
@@ -135,7 +131,7 @@ class RepaymentQueryFlowRestTest {
     }
 
     @Test
-    void returnsEmptyCurrentMonthAndProtectsRepaymentOwnership()
+    void returnsEmptyCurrentMonthAndHandlesMissingDetail()
             throws Exception {
         String accountId = registerAccount();
 
@@ -155,22 +151,9 @@ class RepaymentQueryFlowRestTest {
                                 {"repaymentId":"missing"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("INVALID_INPUT"))
-                .andExpect(jsonPath("$.loanAmount").doesNotExist());
-
-        String otherAccountId = registerAccount();
-        mockMvc.perform(post("/api/repayments/detail")
-                        .header(
-                                HeaderCurrentAccountProvider.ACCOUNT_HEADER,
-                                otherAccountId
-                        )
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"repaymentId":"missing"}
-                                """))
-                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status")
-                        .value("REPAYMENT_NOT_FOUND"));
+                        .value("REPAYMENT_NOT_FOUND"))
+                .andExpect(jsonPath("$.loanAmount").doesNotExist());
     }
 
     private String submitApplication(
@@ -186,6 +169,7 @@ class RepaymentQueryFlowRestTest {
                                 ))
                                 .param("accountId", accountId)
                                 .param("loanAmount", "50000.00")
+                                .param("loanTerm", "1")
                                 .param("cardId", cardId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
