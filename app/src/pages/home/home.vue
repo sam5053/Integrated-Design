@@ -8,8 +8,8 @@ import type { CurrentUser } from '@/types/auth'
 const user = ref<CurrentUser | null>(null)
 // verified 是多个入口共用的实名状态派生值。
 const verified = computed(() => user.value?.realNameStatus === 'VERIFIED')
-// 使用登录页生成的昵称；没有昵称时回退为“用户”。
-const displayName = computed(() => user.value?.nickname || '用户')
+// 无论使用用户名还是手机号登录，首页都展示登录响应中的用户名字段。
+const displayName = computed(() => user.value?.username || '用户')
 
 onShow(() => {
   // 每次回到首页都重新读取运行时用户，确保实名状态即时更新。

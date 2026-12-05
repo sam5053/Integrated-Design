@@ -44,6 +44,7 @@ export interface LoginCommand {
 export interface LoginResult {
   loginStatus: LoginStatus
   accountId: string | null
+  username: string | null
   role: UserRole | null
   realNameStatus: RealNameStatus | null
   realNameVerificationRequired: boolean
@@ -64,8 +65,7 @@ export interface VerifyIdentityResult {
 export interface CurrentUser {
   // accountId 是各业务接口定位当前用户数据的稳定标识。
   accountId: string
-  nickname?: string
-  phone?: string
+  username: string
   role: UserRole
   realNameStatus: RealNameStatus
 }

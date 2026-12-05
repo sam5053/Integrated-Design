@@ -4,9 +4,13 @@ import type {
   CreateLoanApplicationRequest,
   CreateLoanApplicationResult,
   CreateLoanApplicationStatus,
+  LoanTerm,
   LoanApplicationSummary,
   QueryLoanApplicationsRequest,
   QueryLoanApplicationsResult,
+  SignLoanContractRequest,
+  SignLoanContractResult,
+  SignLoanContractStatus,
 } from '@/types/loanApplication'
 
 // Mock 申请额外保存账户 ID 和附件名，用于按用户隔离和演示列表。
@@ -82,6 +86,7 @@ export async function createLoanApplication(
       {
         accountId: request.accountId,
         loanAmount: request.loanAmount.toFixed(2),
+        loanTerm: String(request.loanTerm),
         cardId: request.cardId,
       },
     )
@@ -89,6 +94,45 @@ export async function createLoanApplication(
 
   if (result.status !== 'SUCCESS') {
     throw new Error(createFailureMessage(result.status))
+  }
+
+  return result
+}
+
+// 只有审核通过的申请才能签署合同，成功后申请状态会变为 CONTRACT_SIGNED。
+export async function signLoanContract(
+  request: SignLoanContractRequest,
+): Promise<SignLoanContractResult> {
+  let result: SignLoanContractResult
+
+  if (USE_MOCK) {
+    await wait(500)
+    const application = mockApplications.find(
+      (item) => item.applicationId === request.applicationId,
+    )
+
+    if (!application) {
+      result = signFailure('APPLICATION_NOT_FOUND')
+    } else if (application.applicationStatus === 'CONTRACT_SIGNED') {
+      result = signFailure('CONTRACT_ALREADY_SIGNED')
+    } else if (application.applicationStatus !== 'APPROVED') {
+      result = signFailure('APPLICATION_NOT_APPROVED')
+    } else {
+      application.applicationStatus = 'CONTRACT_SIGNED'
+      result = {
+        status: 'SUCCESS',
+        contractId: `mock-contract-${request.applicationId}`,
+      }
+    }
+  } else {
+    result = await postJson<SignLoanContractResult>(
+      '/api/loan-contracts/sign',
+      request,
+    )
+  }
+
+  if (result.status !== 'SUCCESS') {
+    throw new Error(signFailureMessage(result.status))
   }
 
   return result
@@ -110,6 +154,10 @@ async function createMockApplication(
     return createFailure('INVALID_LOAN_AMOUNT')
   }
 
+  if (!isValidLoanTerm(request.loanTerm)) {
+    return createFailure('INVALID_LOAN_TERM')
+  }
+
   if (!request.attachment.path) {
     return createFailure('APPLY_FILE_REQUIRED')
   }
@@ -128,6 +176,7 @@ async function createMockApplication(
     accountId: request.accountId,
     applicationId,
     loanAmount: request.loanAmount,
+    loanTerm: request.loanTerm,
     applicationDate,
     bankName: selectedCard.bankName,
     maskedCardNumber: selectedCard.maskedCardNumber,
@@ -157,6 +206,7 @@ function ensureMockApplications(accountId: string) {
       accountId,
       applicationId: `mock-approved-${accountId}`,
       loanAmount: 50000,
+      loanTerm: 1,
       applicationDate: '2026-11-28T02:15:30Z',
       bankName: '中国工商银行',
       maskedCardNumber: '**** **** **** 7890',
@@ -166,6 +216,7 @@ function ensureMockApplications(accountId: string) {
       accountId,
       applicationId: `mock-review-${accountId}`,
       loanAmount: 20000,
+      loanTerm: 0.5,
       applicationDate: '2026-11-20T08:30:00Z',
       bankName: '中国建设银行',
       maskedCardNumber: '**** **** **** 5678',
@@ -178,6 +229,7 @@ function toSummary(application: MockLoanApplication): LoanApplicationSummary {
   return {
     applicationId: application.applicationId,
     loanAmount: application.loanAmount,
+    loanTerm: application.loanTerm,
     applicationDate: application.applicationDate,
     bankName: application.bankName,
     maskedCardNumber: application.maskedCardNumber,
@@ -204,9 +256,33 @@ function createFailureMessage(status: CreateLoanApplicationStatus) {
     IDENTITY_NOT_VERIFIED: '请先完成实名认证',
     CARD_NOT_FOUND: '银行卡不存在，请刷新后重新选择',
     INVALID_LOAN_AMOUNT: '申请金额必须大于 0，且最多两位小数',
+    INVALID_LOAN_TERM: '贷款期限无效，请重新选择',
     APPLY_FILE_REQUIRED: '请上传申请材料',
     APPLY_FILE_INVALID: '附件格式不正确',
     UPLOAD_FAILED: '附件上传失败，请稍后重试',
+  }
+
+  return messages[status]
+}
+
+function isValidLoanTerm(loanTerm: number): loanTerm is LoanTerm {
+  return [0.5, 1, 2, 6].includes(loanTerm)
+}
+
+function signFailure(status: SignLoanContractStatus): SignLoanContractResult {
+  return {
+    status,
+    contractId: null,
+  }
+}
+
+function signFailureMessage(status: SignLoanContractStatus) {
+  const messages: Record<SignLoanContractStatus, string> = {
+    SUCCESS: '合同签署成功',
+    APPLICATION_NOT_FOUND: '贷款申请不存在',
+    APPLICATION_NOT_APPROVED: '申请尚未审核通过',
+    CONTRACT_ALREADY_SIGNED: '合同已经签署',
+    CONTRACT_SIGN_FAILED: '合同签署失败，请稍后重试',
   }
 
   return messages[status]

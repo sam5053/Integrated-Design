@@ -41,18 +41,18 @@ async function handleLogin() {
       requestedRole: 'BORROWER',
     })
 
-    if (!response.accountId || !response.role || !response.realNameStatus) {
+    if (
+      !response.accountId ||
+      !response.username ||
+      !response.role ||
+      !response.realNameStatus
+    ) {
       throw new Error('登录响应数据不完整')
     }
 
-    const loginAccount = account.value.trim()
-    // 手机号登录时用后四位生成展示昵称，避免首页直接暴露完整手机号。
-    const isPhone = /^1\d{10}$/.test(loginAccount)
-
     setCurrentUser({
       accountId: response.accountId,
-      nickname: isPhone ? `用户${loginAccount.slice(-4)}` : loginAccount,
-      phone: isPhone ? loginAccount : undefined,
+      username: response.username,
       role: response.role,
       realNameStatus: response.realNameStatus,
     })

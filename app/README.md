@@ -49,6 +49,7 @@ Content-Type: application/json
 {
   "loginStatus": "SUCCESS",
   "accountId": "account-id",
+  "username": "user_name",
   "role": "BORROWER",
   "realNameStatus": "UNVERIFIED",
   "realNameVerificationRequired": true
@@ -115,8 +116,7 @@ Content-Type: application/json
 - `src/pages/bank-card/bank-card.vue`：已绑定银行卡列表和新增入口。
 - `src/pages/bank-card/bind.vue`：银行名称与银行卡号绑定页面。
 - `src/pages/loan/applications.vue`：我的贷款申请列表和合同入口。
-- `src/pages/loan/new.vue`：提交贷款金额、银行卡和申请附件。
-- `src/pages/loan/contract.vue`：合同签署占位页面。
+- `src/pages/loan/new.vue`：提交贷款金额、期限、银行卡和申请附件。
 - `src/pages/repayment/summary.vue`：本月应还总额和还款明细列表。
 - `src/pages/repayment/detail.vue`：单笔还款对应的贷款详细信息。
 - `src/pages/repayment/pay.vue`：还款操作占位页面。

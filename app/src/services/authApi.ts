@@ -53,6 +53,7 @@ export async function loginByRole(command: LoginCommand): Promise<LoginResult> {
     return {
       loginStatus: 'SUCCESS',
       accountId: mockAccount.accountId,
+      username: mockAccount.username,
       role: 'BORROWER',
       realNameStatus: mockAccount.realNameStatus,
       realNameVerificationRequired: mockAccount.realNameStatus === 'UNVERIFIED',

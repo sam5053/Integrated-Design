@@ -2,7 +2,10 @@
 // 申请列表展示当前用户的全部贷款申请，并根据状态控制合同入口。
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import { queryLoanApplications } from '@/services/loanApplicationApi'
+import {
+  queryLoanApplications,
+  signLoanContract,
+} from '@/services/loanApplicationApi'
 import { getCurrentUser } from '@/services/currentUser'
 import type { CurrentUser } from '@/types/auth'
 import type {
@@ -15,6 +18,7 @@ const user = ref<CurrentUser | null>(null)
 const applications = ref<LoanApplicationSummary[]>([])
 const loading = ref(false)
 const errorMessage = ref('')
+const signingApplicationId = ref('')
 
 // 未实名账户只能查看提示，不能新增贷款申请。
 const verified = computed(() => user.value?.realNameStatus === 'VERIFIED')
@@ -60,16 +64,50 @@ function openNewApplication() {
   uni.navigateTo({ url: '/pages/loan/new' })
 }
 
-function openContract(application: LoanApplicationSummary) {
-  // 仅审核通过的申请允许进入合同流程，其他状态点击无效。
+async function signContract(application: LoanApplicationSummary) {
+  // 仅审核通过的申请允许签署合同，服务端仍会再次校验状态和归属。
   if (application.applicationStatus !== 'APPROVED') {
     return
   }
 
-  const query = application.applicationId
-    ? `?applicationId=${encodeURIComponent(application.applicationId)}`
-    : ''
-  uni.navigateTo({ url: `/pages/loan/contract${query}` })
+  if (!application.applicationId) {
+    uni.showToast({ title: '申请编号缺失', icon: 'none' })
+    return
+  }
+
+  if (signingApplicationId.value) {
+    return
+  }
+
+  signingApplicationId.value = application.applicationId
+
+  try {
+    await signLoanContract({
+      applicationId: application.applicationId,
+    })
+
+    const index = applications.value.findIndex(
+      (item) => item.applicationId === application.applicationId,
+    )
+    if (index >= 0) {
+      applications.value[index] = {
+        ...applications.value[index],
+        applicationStatus: 'CONTRACT_SIGNED',
+      }
+    }
+
+    uni.showToast({
+      title: '签署成功',
+      icon: 'success',
+    })
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : '合同签署失败',
+      icon: 'none',
+    })
+  } finally {
+    signingApplicationId.value = ''
+  }
 }
 
 function statusInfo(status: LoanApplicationStatus) {
@@ -97,6 +135,10 @@ function formatAmount(amount: number) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })
+}
+
+function formatLoanTerm(loanTerm: number) {
+  return loanTerm === 0.5 ? '半年' : `${loanTerm} 年`
 }
 
 function formatDate(value: string) {
@@ -152,8 +194,6 @@ function formatDate(value: string) {
           v-for="application in applications"
           :key="application.applicationId || `${application.applicationDate}-${application.loanAmount}`"
           class="application-card"
-          :class="{ clickable: application.applicationStatus === 'APPROVED' }"
-          @tap="openContract(application)"
         >
           <view class="card-head">
             <view class="amount-box">
@@ -176,6 +216,10 @@ function formatDate(value: string) {
             <text class="meta-value">{{ formatDate(application.applicationDate) }}</text>
           </view>
           <view class="meta-row">
+            <text class="meta-label">贷款期限</text>
+            <text class="meta-value">{{ formatLoanTerm(application.loanTerm) }}</text>
+          </view>
+          <view class="meta-row">
             <text class="meta-label">收款银行卡</text>
             <text class="meta-value bank-value">
               {{ application.bankName }} {{ application.maskedCardNumber }}
@@ -185,9 +229,16 @@ function formatDate(value: string) {
           <view
             v-if="application.applicationStatus === 'APPROVED'"
             class="contract-entry"
+            @tap="signContract(application)"
           >
             <text class="contract-hint">审核已通过，可以继续签署合同</text>
-            <text class="contract-action">签署合同 ›</text>
+            <text class="contract-action">
+              {{
+                signingApplicationId === application.applicationId
+                  ? '签署中'
+                  : '签署合同 ›'
+              }}
+            </text>
           </view>
         </view>
       </view>
@@ -279,10 +330,6 @@ function formatDate(value: string) {
 .application-card {
   margin-bottom: 18rpx;
   padding: 28rpx;
-}
-
-.application-card.clickable {
-  border-color: #b9d7cb;
 }
 
 .card-head {

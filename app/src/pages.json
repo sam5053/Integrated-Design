@@ -49,14 +49,6 @@
       }
     },
     {
-      "path": "pages/loan/contract",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "合同",
-        "backgroundColor": "#f4f7f5"
-      }
-    },
-    {
       "path": "pages/repayment/summary",
       "style": {
         "navigationStyle": "custom",

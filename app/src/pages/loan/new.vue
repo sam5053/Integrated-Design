@@ -6,16 +6,28 @@ import { createLoanApplication } from '@/services/loanApplicationApi'
 import { queryBankCards } from '@/services/bankCardApi'
 import { getCurrentUser } from '@/services/currentUser'
 import type { BankCardSummary } from '@/types/bankCard'
-import type { LoanApplicationAttachment } from '@/types/loanApplication'
+import type {
+  LoanApplicationAttachment,
+  LoanTerm,
+} from '@/types/loanApplication'
 
 // 表单状态：金额、银行卡列表、选中的卡和附件。
 const amount = ref('')
+const selectedLoanTerm = ref<LoanTerm>(1)
 const cards = ref<BankCardSummary[]>([])
 const selectedCardIndex = ref(0)
 const attachment = ref<LoanApplicationAttachment | null>(null)
 const loading = ref(false)
 const cardsLoading = ref(false)
 const errorMessage = ref('')
+
+// 契约固定四档期限，页面直接使用 value 提交，label 负责展示。
+const loanTerms: Array<{ value: LoanTerm; label: string }> = [
+  { value: 0.5, label: '半年' },
+  { value: 1, label: '1 年' },
+  { value: 2, label: '2 年' },
+  { value: 6, label: '6 年' },
+]
 
 // 银行卡选择器只需要展示文案，实际提交仍使用 cardId。
 const cardLabels = computed(() =>
@@ -80,7 +92,7 @@ function chooseAttachment() {
   uni.chooseFile({
     count: 1,
     type: 'all',
-    extension: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+    extension: ['pdf', 'jpg', 'jpeg', 'png'],
     success(result) {
       const file = Array.isArray(result.tempFiles)
         ? result.tempFiles[0]
@@ -97,6 +109,8 @@ function chooseAttachment() {
       const nativeFile =
         typeof File !== 'undefined' && file instanceof File ? file : undefined
       const size = 'size' in file ? file.size : 0
+      const fileName = nativeFile?.name || path.split('/').pop() || '申请材料'
+      const extensionName = fileName.split('.').pop()?.toLowerCase() ?? ''
 
       // 10 MB 为当前前端联调上限，真实服务端仍需重复校验。
       if (size > 10 * 1024 * 1024) {
@@ -104,9 +118,14 @@ function chooseAttachment() {
         return
       }
 
+      if (!['pdf', 'jpg', 'jpeg', 'png'].includes(extensionName)) {
+        errorMessage.value = '仅支持 PDF、JPEG、PNG 格式'
+        return
+      }
+
       attachment.value = {
         path,
-        name: nativeFile?.name || path.split('/').pop() || '申请材料',
+        name: fileName,
         size,
         file: nativeFile,
       }
@@ -160,6 +179,7 @@ async function submit() {
     await createLoanApplication({
       accountId: user.accountId,
       loanAmount,
+      loanTerm: selectedLoanTerm.value,
       cardId: selectedCard.value.cardId,
       attachment: attachment.value,
     })
@@ -211,6 +231,20 @@ function formatFileSize(size: number) {
         />
       </view>
 
+      <text class="label">贷款期限</text>
+      <view class="term-options">
+        <view
+          v-for="term in loanTerms"
+          :key="term.value"
+          class="term-option"
+          :class="{ selected: selectedLoanTerm === term.value }"
+          :aria-label="term.label"
+          @tap="selectedLoanTerm = term.value"
+        >
+          {{ term.label }}
+        </view>
+      </view>
+
       <text class="label">收款银行卡</text>
       <view v-if="cardsLoading" class="select-placeholder">正在加载银行卡</view>
       <picker
@@ -248,7 +282,7 @@ function formatFileSize(size: number) {
       <view v-else class="upload-box" @tap="chooseAttachment">
         <text class="upload-plus">+</text>
         <text class="upload-title">添加附件</text>
-        <text class="upload-hint">支持 PDF、Word、JPEG、PNG，最大 10 MB</text>
+        <text class="upload-hint">支持 PDF、JPEG、PNG，最大 10 MB</text>
       </view>
 
       <text v-if="errorMessage" class="error">{{ errorMessage }}</text>
@@ -341,6 +375,31 @@ function formatFileSize(size: number) {
 .amount-field {
   height: 92rpx;
   flex: 1;
+}
+
+.term-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10rpx;
+  margin-bottom: 28rpx;
+}
+
+.term-option {
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21rpx;
+  color: #45534f;
+  border: 1rpx solid #dbe4de;
+  border-radius: 8rpx;
+  background: #f9fbfa;
+}
+
+.term-option.selected {
+  color: #ffffff;
+  border-color: #176b59;
+  background: #176b59;
 }
 
 .select-control,

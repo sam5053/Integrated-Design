@@ -142,19 +142,22 @@ try {
   })
 
   await page.getByText('签署合同 ›', { exact: true }).click()
-  await page.getByText('合同', { exact: true }).waitFor()
+  await page.getByText('合同已签署', { exact: true }).waitFor({
+    timeout: 10000,
+  })
   await assertNoHorizontalOverflow(page)
   await page.screenshot({
-    path: join(screenshotDir, 'loan-contract.png'),
+    path: join(screenshotDir, 'loan-applications-signed.png'),
     fullPage: true,
   })
-  await page.getByText('返回', { exact: true }).click()
+  await page.waitForTimeout(600)
 
   await page.locator('uni-button.new-application').click()
   await page.locator('uni-text.select-title').getByText('中国工商银行', {
     exact: true,
   }).waitFor()
   await page.getByLabel('申请金额').locator('input').fill('12345.67')
+  await page.getByText('2 年', { exact: true }).click()
   const fileChooserPromise = page.waitForEvent('filechooser')
   await page.getByText('添加附件', { exact: true }).click()
   const fileChooser = await fileChooserPromise
@@ -173,6 +176,7 @@ try {
   await page.getByText(/12,345\.67/).waitFor({
     timeout: 10000,
   })
+  await page.getByText('2 年', { exact: true }).waitFor()
   await assertNoHorizontalOverflow(page)
   await page.screenshot({
     path: join(screenshotDir, 'loan-applications-submitted.png'),
@@ -206,6 +210,21 @@ try {
   await assertNoHorizontalOverflow(page)
   await page.screenshot({
     path: join(screenshotDir, 'repayment-pay.png'),
+    fullPage: true,
+  })
+
+  await page.getByText('返回', { exact: true }).click()
+  await page.getByText('返回', { exact: true }).click()
+  await page.getByText('退出', { exact: true }).click()
+  await page.getByText('确定', { exact: true }).click()
+  await page.getByLabel('用户名或手机号').locator('input').fill('13900000000')
+  await page.getByLabel('密码', { exact: true }).locator('input').fill('123456')
+  await page.locator('uni-button.button').click()
+  await page.getByText('你好，testuser', { exact: true }).waitFor({
+    timeout: 10000,
+  })
+  await page.screenshot({
+    path: join(screenshotDir, 'home-phone-login.png'),
     fullPage: true,
   })
 
