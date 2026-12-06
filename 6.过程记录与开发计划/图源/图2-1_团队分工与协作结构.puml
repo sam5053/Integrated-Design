@@ -1,0 +1,23 @@
+@startwbs
+' 图2-1 团队分工与协作结构图（WBS 组织视图）
+skinparam dpi 180
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam wbsDiagram {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 13
+  ArrowColor #555555
+}
+
+* 项目组：李晨曦（组长）\n进度统筹 · 评审组织 · 对外沟通
+** 后端组
+*** 李晨曦\nM01 身份与访问 · M02 申请与进度\nM05 还款与结清
+*** 苏新蓬\nM03 风险评估与人工审核\nM04 合同与放款
+** 前端组
+*** 吴晨飞\nuni-app 移动端页面\n登录 / 实名 / 申请 / 还款
+*** 吴易格\n页面联调与素材\n文档校对与测试支持
+** 建模与文档
+*** 苏新蓬\n总用例图、分用例图、泳道图与类图
+*** 吴晨飞\n需求、概要、详细设计报告统稿
+@endwbs
