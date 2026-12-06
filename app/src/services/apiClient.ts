@@ -1,9 +1,6 @@
 // 所有 HTTP 请求的统一入口，避免各业务页面重复处理地址和错误。
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 
-// Mock 只影响接口服务层，页面无需关心当前使用模拟数据还是真实后端。
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
-
 // 发送 JSON 请求，并把 HTTP 非 2xx 响应转换为可展示的异常。
 export function postJson<T>(
   path: string,

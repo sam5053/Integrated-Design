@@ -86,9 +86,20 @@ function handleCardChange(event: { detail: { value: string | number } }) {
 }
 
 function chooseAttachment() {
-  // 接口只接收一个 applyFile，因此当前页面限制为单文件选择。
   errorMessage.value = ''
 
+  // H5 支持 uni.chooseFile；Android App 的 JS 运行时不提供该 API。
+  // #ifdef H5
+  chooseAttachmentOnH5()
+  // #endif
+
+  // #ifdef APP-PLUS
+  chooseAttachmentOnApp()
+  // #endif
+}
+
+function chooseAttachmentOnH5() {
+  // 接口只接收一个 applyFile，因此当前页面限制为单文件选择。
   uni.chooseFile({
     count: 1,
     type: 'all',
@@ -110,25 +121,7 @@ function chooseAttachment() {
         typeof File !== 'undefined' && file instanceof File ? file : undefined
       const size = 'size' in file ? file.size : 0
       const fileName = nativeFile?.name || path.split('/').pop() || '申请材料'
-      const extensionName = fileName.split('.').pop()?.toLowerCase() ?? ''
-
-      // 10 MB 为当前前端联调上限，真实服务端仍需重复校验。
-      if (size > 10 * 1024 * 1024) {
-        errorMessage.value = '附件不能超过 10 MB'
-        return
-      }
-
-      if (!['pdf', 'jpg', 'jpeg', 'png'].includes(extensionName)) {
-        errorMessage.value = '仅支持 PDF、JPEG、PNG 格式'
-        return
-      }
-
-      attachment.value = {
-        path,
-        name: fileName,
-        size,
-        file: nativeFile,
-      }
+      setAttachment(path, fileName, size, nativeFile)
     },
     fail(error) {
       if (!String(error?.errMsg).includes('cancel')) {
@@ -136,6 +129,160 @@ function chooseAttachment() {
       }
     },
   })
+}
+
+function chooseAttachmentOnApp() {
+  // Android 原生文件选择器避免调用 App 端不存在的 uni.chooseFile。
+  const android = plus.android as any
+  const activity = android.runtimeMainActivity()
+  android.importClass(activity)
+
+  const previousOnActivityResult = activity.onActivityResult
+
+  activity.onActivityResult = function (
+    requestCode: number,
+    resultCode: number,
+    data: any,
+  ) {
+    if (requestCode !== 49321) {
+      if (typeof previousOnActivityResult === 'function') {
+        previousOnActivityResult.call(
+          activity,
+          requestCode,
+          resultCode,
+          data,
+        )
+      }
+      return
+    }
+
+    activity.onActivityResult = previousOnActivityResult
+
+    if (resultCode !== activity.RESULT_OK || !data) {
+      return
+    }
+
+    try {
+      copySelectedAndroidFile(activity, data.getData())
+    } catch (error) {
+      console.error('Android attachment selection failed', error)
+      errorMessage.value = '无法读取所选附件'
+    }
+  }
+
+  const Intent = android.importClass('android.content.Intent')
+  const intent = new Intent(Intent.ACTION_GET_CONTENT)
+  intent.setType('*/*')
+  intent.addCategory(Intent.CATEGORY_OPENABLE)
+  intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+  activity.startActivityForResult(intent, 49321)
+}
+
+function copySelectedAndroidFile(activity: any, uri: any) {
+  const android = plus.android as any
+  const resolver = activity.getContentResolver()
+  // Native.js 返回的 Java 实例不一定直接暴露方法，统一通过 invoke 调用。
+  const invoke = (object: any, method: string, ...args: any[]) =>
+    android.invoke(object, method, ...args)
+  const mimeType = String(invoke(resolver, 'getType', uri) || '')
+  const cursor = invoke(resolver, 'query', uri, null, null, null, null)
+  let displayName = ''
+
+  try {
+    if (cursor && invoke(cursor, 'moveToFirst')) {
+      const nameIndex = Number(invoke(cursor, 'getColumnIndex', '_display_name'))
+      if (nameIndex >= 0) {
+        displayName = String(invoke(cursor, 'getString', nameIndex) || '')
+      }
+    }
+  } finally {
+    if (cursor) {
+      invoke(cursor, 'close')
+    }
+  }
+
+  const mimeExtension =
+    mimeType === 'application/pdf'
+      ? 'pdf'
+      : mimeType === 'image/jpeg'
+        ? 'jpg'
+        : mimeType === 'image/png'
+          ? 'png'
+          : ''
+  const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png']
+  const originalExtension = displayName.split('.').pop()?.toLowerCase() ?? ''
+  const extensionName = allowedExtensions.includes(originalExtension)
+    ? originalExtension
+    : mimeExtension
+
+  if (!extensionName) {
+    errorMessage.value = '仅支持 PDF、JPEG、PNG 格式'
+    return
+  }
+
+  if (!displayName) {
+    displayName = `申请附件-${Date.now()}.${extensionName}`
+  } else if (!allowedExtensions.includes(originalExtension)) {
+    const baseName = displayName.replace(/\.[^.]+$/, '') || '申请附件'
+    displayName = `${baseName}.${extensionName}`
+  }
+
+  const safeName = displayName.replace(/[\\/:*?"<>|]/g, '_')
+  const File = android.importClass('java.io.File')
+  const FileOutputStream = android.importClass('java.io.FileOutputStream')
+  const FileUtils = android.importClass('android.os.FileUtils')
+  const directory = new File(activity.getCacheDir(), 'loan-attachments')
+
+  if (!directory.exists()) {
+    directory.mkdirs()
+  }
+
+  const targetFile = new File(directory, `${Date.now()}-${safeName}`)
+  const inputStream = invoke(resolver, 'openInputStream', uri)
+  const outputStream = new FileOutputStream(targetFile)
+
+  try {
+    FileUtils.copy(inputStream, outputStream)
+  } finally {
+    invoke(inputStream, 'close')
+    invoke(outputStream, 'close')
+  }
+
+  // App-Plus 的 uploadFile 不会自动识别内部 /data 路径，
+  // 必须显式使用 file:// URI，避免被错误拼接到 _www 资源目录。
+  const localFilePath = String(targetFile.getAbsolutePath())
+  setAttachment(
+    `file://${localFilePath}`,
+    safeName,
+    Number(targetFile.length()),
+  )
+}
+
+function setAttachment(
+  path: string,
+  fileName: string,
+  size: number,
+  file?: File,
+) {
+  const extensionName = fileName.split('.').pop()?.toLowerCase() ?? ''
+
+  // 10 MB 为当前前端联调上限，真实服务端仍需重复校验。
+  if (size > 10 * 1024 * 1024) {
+    errorMessage.value = '附件不能超过 10 MB'
+    return
+  }
+
+  if (!['pdf', 'jpg', 'jpeg', 'png'].includes(extensionName)) {
+    errorMessage.value = '仅支持 PDF、JPEG、PNG 格式'
+    return
+  }
+
+  attachment.value = {
+    path,
+    name: fileName,
+    size,
+    file,
+  }
 }
 
 function removeAttachment() {
