@@ -34,7 +34,7 @@ async function handleLogin() {
   loading.value = true
 
   try {
-    // 页面层只传业务字段，Mock/真实请求的选择由 authApi 内部处理。
+    // 页面层只传业务字段，请求统一提交到真实后端。
     const response = await loginByRole({
       account: account.value.trim(),
       password: password.value,
