@@ -1,0 +1,36 @@
+@startgantt
+' 图1 项目开发甘特图（单页开发计划附图）
+skinparam dpi 150
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam gantt {
+  BarColor #B7C9DE
+  BorderColor #4A6785
+  FontSize 12
+}
+printscale weekly
+Project starts 2026-09-14
+
+[选题、分工与仓库建立] starts 2026-09-14 and ends 2026-09-16
+[可行性分析报告] starts 2026-09-17 and ends 2026-09-22
+[后端技术选型报告] starts 2026-09-18 and ends 2026-09-22
+[需求范围与用例设计] starts 2026-09-21 and ends 2026-10-18
+[用例图与流程图] starts 2026-09-28 and ends 2026-10-18
+[需求报告与基线冻结] starts 2026-10-10 and ends 2026-10-18
+[概要设计与报告定稿] starts 2026-10-19 and ends 2026-11-02
+[详细设计与顺序图] starts 2026-11-03 and ends 2026-11-08
+[设计评审与意见落实] starts 2026-11-09 and ends 2026-11-13
+[后端工程与用例代码] starts 2026-11-10 and ends 2026-11-18
+[接口契约与联调] starts 2026-11-16 and ends 2026-11-24
+[移动端五页面] starts 2026-11-17 and ends 2026-11-21
+[申请与还款用例] starts 2026-12-02 and ends 2026-12-05
+[过程记录与开发计划] starts 2026-12-01 and ends 2026-12-05
+[系统测试报告] starts 2026-12-02 and ends 2026-12-08
+[答辩材料与提交] starts 2026-12-08 and ends 2026-12-11
+
+[M1 选型完成] happens at 2026-09-28
+[M2 需求基线] happens at 2026-10-18
+[M3 设计基线] happens at 2026-11-13
+[M4 可演示版本] happens at 2026-12-05
+[M5 最终提交] happens at 2026-12-11
+@endgantt

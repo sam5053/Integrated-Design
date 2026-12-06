@@ -1,0 +1,28 @@
+@startuml
+' 图5-1 后端工程包结构与依赖
+!pragma layout smetana
+skinparam dpi 180
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam ArrowColor #555555
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 13
+  RoundCorner 6
+}
+
+rectangle "web 接入层\nAuthController\nLoanController\nReviewController" as WEB
+rectangle "c01 身份与访问\nIdentityService\nBankCardService\nAccountMapper" as C01
+rectangle "c04 人工审批\nReviewService\nReviewMapper" as C04
+rectangle "shared 公共能力\n统一返回与异常处理\nMock 适配器（实名/支付/模型）" as SH
+database "MySQL 8.0\nInnoDB · utf8mb4" as DB
+
+WEB --> C01 : 注册 / 登录 / 实名 / 绑卡
+WEB --> C04 : 审核查询
+C01 --> DB : MyBatis-Plus
+C04 --> DB : MyBatis-Plus
+C01 ..> SH
+C04 ..> SH
+
+@enduml

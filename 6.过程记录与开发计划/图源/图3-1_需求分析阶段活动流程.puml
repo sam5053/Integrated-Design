@@ -1,0 +1,29 @@
+@startuml
+' 图3-1 需求分析阶段活动流程（泳道）
+skinparam dpi 150
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam Activity {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  FontSize 13
+}
+skinparam ArrowColor #555555
+
+|团队（全体）|
+start
+:解读任务书，确定角色与业务范围\n（R-M1，2026-09-22）;
+|苏新蓬（建模）|
+:绘制总用例图与四张分用例图;
+:按“前置—基本流—备选流—后置”\n编写用例描述;
+|吴晨飞（文档）|
+:整合界面与接口需求\n（R-M3，2026-10-16）;
+|团队（全体）|
+:评审需求分析报告（R-M4）;
+while (存在未通过项？) is (是)
+  :分工修改并复查;
+endwhile (否)
+:冻结需求基线 V1.0\n后续变更转详细设计 3.14 节登记;
+stop
+
+@enduml
