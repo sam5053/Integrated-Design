@@ -12,22 +12,12 @@ npm run dev:app
 
 HBuilderX 导入 `app/dist/dev/app` 后运行到 Android App 基座。
 
-## 演示账号
-
-```text
-用户名/手机号：13800138000
-密码：Loan@1234
-```
-
-Mock 模式下注册成功后，可以使用新注册的用户名或手机号登录。
-
 ## 连接后端
 
 复制 `.env.example` 为 `.env.local`：
 
 ```dotenv
-VITE_USE_MOCK=false
-VITE_API_BASE_URL=http://电脑局域网IP:8080
+VITE_API_BASE_URL=http://192.168.2.104:8080
 ```
 
 登录接口：
@@ -39,8 +29,8 @@ Content-Type: application/json
 
 ```json
 {
-  "account": "13800138000",
-  "password": "Loan@1234",
+  "account": "user_name",
+  "password": "123456",
   "requestedRole": "BORROWER"
 }
 ```
@@ -67,7 +57,7 @@ Content-Type: application/json
 {
   "username": "loan_user",
   "phone": "13800138000",
-  "password": "Loan@1234"
+  "password": "123456"
 }
 ```
 
